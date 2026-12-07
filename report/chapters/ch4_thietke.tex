@@ -1,0 +1,139 @@
+\section{Phân tích và thiết kế hệ thống}\label{ch:thietke}
+
+\subsection{Yêu cầu}
+\paragraph{Yêu cầu chức năng.}
+\begin{enumerate}[label=FR\arabic*.]
+    \item Tìm phim theo một phần tiêu đề, không phân biệt hoa thường.
+    \item Chọn một phim và xem tối đa 20 phim tương tự, mỗi phim có điểm tương đồng, số người đánh giá chung, thể loại, điểm trung bình và số lượt đánh giá.
+    \item Cung cấp REST API tương đương và tài liệu OpenAPI tự động tại \code{/docs}.
+    \item Cung cấp điểm kiểm tra sức khỏe \code{/health} cho nền tảng triển khai.
+\end{enumerate}
+\paragraph{Yêu cầu phi chức năng.}
+\begin{enumerate}[label=NFR\arabic*.]
+    \item Chạy trên Render Web Service gói Free: 512~MB RAM, 0{,}1 CPU, tự ngủ sau 15 phút không có truy cập.
+    \item Cơ sở dữ liệu nằm trong giới hạn 1~GB của Free Postgres.
+    \item Độ trễ mỗi truy vấn gợi ý là thao tác đọc có chỉ mục, không tính toán lại trong request.
+    \item Tái tạo hoàn toàn được từ MovieLens bằng script nếu mất cơ sở dữ liệu.
+\end{enumerate}
+
+\subsection{Kiến trúc tổng thể}
+Hệ thống tách rời hai pha: \textbf{ngoại tuyến} (offline) và \textbf{thời gian chạy} (runtime), như Hình~\ref{fig:arch}. Pha ngoại tuyến chạy trên máy cá nhân, đọc CSV, lọc, tính độ tương đồng và xuất hai tệp CSV sẵn sàng nạp. Pha runtime chỉ gồm FastAPI đọc hai bảng trong PostgreSQL.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=5mm and 7mm,
+    box/.style={draw,rounded corners=2pt,align=center,minimum height=9mm,minimum width=26mm,fill=white,font=\small},
+    off/.style={box,fill=accent!10},
+    on/.style={box,fill=istblue!15},
+    arr/.style={-{Stealth[length=2.4mm]},thick},
+    lab/.style={font=\scriptsize\itshape,midway,above,align=center}]
+  \node[off] (csv) {MovieLens\\CSV};
+  \node[off,right=of csv] (pd) {pandas:\\đọc, lọc,\\chuẩn hóa};
+  \node[off,right=of pd] (sp) {scipy.sparse:\\ma trận\\phim--người dùng};
+  \node[off,right=of sp] (knn) {scikit-learn\\NearestNeighbors\\+ adjusted cosine\\+ significance\\weighting};
+  \node[off,right=of knn] (out) {movies\_ready.csv\\similarities\_ready.csv};
+  \draw[arr] (csv)--(pd); \draw[arr] (pd)--(sp); \draw[arr] (sp)--(knn); \draw[arr] (knn)--(out);
+  \node[on,below=14mm of out] (pg) {PostgreSQL\\movies,\\movie\_similarities};
+  \node[on,left=of pg] (api) {FastAPI +\\SQLAlchemy +\\Jinja2\\(1 worker)};
+  \node[on,left=of api] (web) {Trình duyệt\\(HTML) hoặc\\client REST (JSON)};
+  \draw[arr] (out) -- node[lab,right,xshift=1mm,yshift=-2mm]{COPY} (pg);
+  \draw[arr] (pg) -- node[lab]{SELECT} (api);
+  \draw[arr] (api) -- node[lab]{HTML/JSON} (web);
+  \begin{scope}[on background layer]
+    \node[draw,dashed,rounded corners,fit=(csv)(pd)(sp)(knn)(out),inner sep=3mm,label={[font=\small\bfseries]above:OFFLINE (máy cá nhân)}] {};
+    \node[draw,dashed,rounded corners,fit=(pg)(api)(web),inner sep=3mm,label={[font=\small\bfseries]below:RUNTIME (Render)}] {};
+  \end{scope}
+\end{tikzpicture}}
+\caption{Kiến trúc hệ thống MovieMatch: tách pipeline ngoại tuyến khỏi runtime.}\label{fig:arch}
+\end{figure}
+
+\paragraph{Vì sao kiến trúc này phù hợp.}
+\begin{itemize}
+    \item Không tính cosine trong request nên CPU runtime rất thấp, phù hợp 0{,}1 CPU.
+    \item Web Service không cài pandas, SciPy và scikit-learn: build nhanh, tiết kiệm RAM (kiểm tra trong Chương~\ref{ch:trienkhai}).
+    \item PostgreSQL production chỉ có hai bảng.
+    \item Một worker Uvicorn tránh nhân đôi bộ nhớ và connection pool.
+    \item Jinja2 loại bỏ nhu cầu một dịch vụ frontend riêng.
+    \item Dữ liệu gợi ý tái tạo hoàn toàn được từ MovieLens, nên việc Free Postgres hết hạn sau 30 ngày không làm mất công sức, chỉ làm mất dữ liệu cần nạp lại.
+\end{itemize}
+
+\subsection{Thiết kế cơ sở dữ liệu}
+Hai bảng được quản lý bằng \code{scripts/schema.sql} (không dùng \code{create\_all()} khi ứng dụng khởi động). Hình~\ref{fig:erd} là ERD; Bảng~\ref{tab:schema} mô tả cột và ràng buộc.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    ent/.style={draw,rectangle split,rectangle split parts=2,font=\small,inner sep=4pt,fill=white,align=left},
+    rel/.style={-{Stealth},thick}]
+  \node[ent,rectangle split parts=2] (m) {\textbf{movies}\nodepart{second}\underline{movie\_id} INTEGER PK\\title TEXT\\genres TEXT\\average\_rating REAL\\rating\_count INTEGER};
+  \node[ent,right=36mm of m] (s) {\textbf{movie\_similarities}\nodepart{second}\underline{movie\_id} INTEGER PK, FK\\\underline{similar\_movie\_id} INTEGER PK, FK\\similarity REAL\\common\_raters SMALLINT\\rank SMALLINT};
+  \draw[rel] (s.west |- m.text east) -- node[above,font=\scriptsize]{movie\_id} ($(m.east |- s.west)+(0,0.35)$);
+  \draw[rel] ($(s.west)+(0,-0.45)$) -- node[below,font=\scriptsize]{similar\_movie\_id} ($(m.east)+(0,-0.45)$);
+\end{tikzpicture}
+\caption{Sơ đồ ERD: mỗi dòng của \code{movie\_similarities} nối hai phim trong \code{movies} (quan hệ nhiều--một, xóa dây chuyền).}\label{fig:erd}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Mô tả lược đồ cơ sở dữ liệu.}\label{tab:schema}
+\begin{tabular}{@{}p{3.4cm}p{3.1cm}p{7.4cm}@{}}
+\toprule
+Bảng.Cột & Kiểu & Ràng buộc, ý nghĩa \\
+\midrule
+movies.movie\_id & INTEGER & Khóa chính, là \code{movieId} của MovieLens \\
+movies.title & TEXT & Không rỗng; có chỉ mục \code{LOWER(title)} để tìm kiếm \\
+movies.genres & TEXT & Mặc định rỗng; các thể loại ngăn cách bằng ``\code{|}'' \\
+movies.average\_rating & REAL & Từ 0 đến 5 (\code{CHECK}) \\
+movies.rating\_count & INTEGER & $\geq 0$ (\code{CHECK}) \\
+\midrule
+sim.movie\_id & INTEGER & Khóa ngoại tới \code{movies}, \code{ON DELETE CASCADE}; phim nguồn \\
+sim.similar\_movie\_id & INTEGER & Khóa ngoại; phim được gợi ý; khóa chính ghép với \code{movie\_id} \\
+sim.similarity & REAL & Trong $[-1,1]$; điểm sau significance weighting \\
+sim.common\_raters & SMALLINT & $\geq 0$; số người đánh giá chung hai phim \\
+sim.rank & SMALLINT & $\geq 1$; thứ hạng trong danh sách gợi ý của phim nguồn \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ngoài các ràng buộc \code{CHECK (movie\_id <> similar\_movie\_id)} (không tự gợi ý chính nó), có hai chỉ mục:
+\begin{itemize}
+    \item \code{idx\_movies\_lower\_title} trên \code{LOWER(title)} cho tìm kiếm không phân biệt hoa thường. Với mẫu \code{LIKE '\%q\%'} (có ký tự đại diện ở đầu) chỉ mục B-tree không giúp được, nhưng bảng chỉ có \nMoviesSrc\ dòng nên quét tuần tự vẫn nhanh.
+    \item \code{idx\_similarity\_movie\_rank}, chỉ mục \emph{duy nhất} trên $(\code{movie\_id},\code{rank})$. Truy vấn gợi ý lọc theo \code{movie\_id} và sắp xếp theo \code{rank}, nên PostgreSQL duyệt chỉ mục theo đúng thứ tự cần và dừng sau tối đa $20$ dòng ($O(20)$ theo kích thước kết quả, không phụ thuộc tổng số dòng); đồng thời chỉ mục duy nhất đảm bảo mỗi phim có một thứ hạng duy nhất.
+\end{itemize}
+
+\subsection{Thiết kế API}
+Bảng~\ref{tab:api} liệt kê các điểm cuối; các điểm cuối HTML không xuất hiện trong OpenAPI.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Các điểm cuối của MovieMatch.}\label{tab:api}
+\begin{tabular}{@{}p{4.6cm}p{2.1cm}p{7.2cm}@{}}
+\toprule
+Đường dẫn & Loại & Mô tả, tham số \\
+\midrule
+\code{GET /} & HTML & Trang chủ; \code{q} (tùy chọn, $\le 100$ ký tự): tìm phim \\
+\code{GET /recommendations/\{id\}} & HTML & Trang gợi ý cho phim \code{id}; 404 nếu không có phim \\
+\code{GET /api/movies} & JSON & \code{q} (bắt buộc), \code{limit} (1--50, mặc định 10) \\
+\code{GET /api/movies/\{id\}/similar} & JSON & \code{limit} (1--20, mặc định 20); 404 nếu không có phim \\
+\code{GET /health} & JSON & Chạy \code{SELECT 1}; dùng cho health check \\
+\code{GET /docs} & HTML & Swagger UI do FastAPI sinh \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ví dụ dưới đây là phản hồi thật của hệ thống (\code{limit=2}), được ghi bởi \code{scripts/capture\_api\_examples.py}.
+
+\lstinputlisting[language=json,caption={Phản hồi của \code{GET /api/movies/1/similar?limit=2}.},label={lst:api-similar}]{generated/api_similar.json}
+
+\lstinputlisting[language=json,caption={Phản hồi của \code{GET /api/movies?q=Toy Story\&limit=2}.},label={lst:api-search}]{generated/api_search.json}
+
+Khi phim không tồn tại, API trả mã 404 với nội dung sau (Mục~\ref{sec:changes} nêu thêm các điểm khác biệt):
+
+\lstinputlisting[language=json,caption={Phản hồi 404.}]{generated/api_404.json}
+
+\subsection{Thiết kế giao diện}
+Giao diện gồm ba màn hình dựng bằng Jinja2 và một tệp CSS, có bố cục co giãn cho điện thoại: trang chủ có ô tìm kiếm; kết quả tìm kiếm hiện dạng lưới thẻ (tên, thể loại, điểm trung bình, số lượt); trang gợi ý hiện phim đã chọn và tối đa 20 thẻ phim tương tự, mỗi thẻ có hạng, điểm tương đồng và số người đánh giá chung. Ảnh chụp thực tế ở Chương~\ref{ch:trienkhai}.

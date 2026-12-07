@@ -1,0 +1,107 @@
+\section{Thực nghiệm và đánh giá}\label{ch:thucnghiem}
+
+Tài liệu hướng dẫn chỉ kiểm tra bằng mắt vài phim. Để biết hệ thống có thật sự gợi ý tốt, chúng tôi thiết kế quy trình đánh giá offline bằng \code{scripts/evaluate.py}; toàn bộ số liệu dưới đây được đọc từ \code{results/eval\_main.csv} và \code{results/eval\_ablation.csv}, không nhập tay.
+
+\subsection{Thiết kế thực nghiệm}
+\paragraph{Bài toán đánh giá.} Pipeline sản xuất trả lời ``phim nào giống phim $i$''. Để đo bằng dữ liệu có sẵn, chúng tôi chuyển nó thành bài toán top-$N$ cho người dùng: dùng lịch sử huấn luyện của $u$ để chấm điểm các phim chưa xem và kiểm tra xem các phim xếp cao có nằm trong những phim $u$ thực sự thích ở tương lai hay không. Điểm của phim ứng viên $j$ đối với $u$ là
+\begin{equation}
+    \hat s_{uj}=\sum_{i\in \mathrm{Train}_u,\; j\in \mathcal{N}_K(i)} s(i,j)\,\big(r_{ui}-\bar r_u\big),
+\end{equation}
+với $\mathcal{N}_K(i)$ là danh sách $K$ láng giềng đã lưu của $i$; phim đã xem trong tập huấn luyện bị loại khỏi danh sách.
+
+\paragraph{Chia dữ liệu theo thời gian.} Với mỗi người dùng có ít nhất $20$ đánh giá, $20\%$ đánh giá \emph{mới nhất} làm tập kiểm thử, phần còn lại làm huấn luyện. Chia theo thời gian (thay vì ngẫu nhiên) mô phỏng việc dự đoán tương lai và tránh rò rỉ thông tin. Pipeline tương đồng được xây lại \emph{chỉ trên tập huấn luyện}. Phim ``liên quan'' là phim có điểm $\ge 4{,}0$ trong tập kiểm thử. Danh mục gợi ý là các phim có $\ge 10$ đánh giá huấn luyện (\catalogItems\ phim). Kết quả: \trainRatings\ đánh giá huấn luyện, \testRatings\ đánh giá kiểm thử, \evalUsers\ người dùng được đánh giá (có ít nhất một phim liên quan), \relevantTotal\ phim liên quan.
+
+\paragraph{Các phương pháp so sánh.}
+\begin{itemize}
+    \item \textbf{Random}: $K$ phim ngẫu nhiên trong danh mục (seed cố định).
+    \item \textbf{Popularity}: phim có nhiều đánh giá nhất mà người dùng chưa xem.
+    \item \textbf{Item-kNN cosine thô}: cosine trên điểm gốc (không trừ trung bình), chưa significance weighting.
+    \item \textbf{Adjusted cosine (không SW)}: trừ trung bình người dùng, ngưỡng $N=1$.
+    \item \textbf{Adjusted cosine + SW (cấu hình PDF)}: đúng cấu hình của hệ thống ($N=10$, $\ge3$ người chung, 60 ứng viên, giữ 20).
+\end{itemize}
+
+\paragraph{Chỉ số.} Precision, Recall, Hit Rate, NDCG, MAP tại $K\in\{5,10,20\}$; độ phủ danh mục, độ phổ biến trung bình và novelty (Mục~\ref{ch:lythuyet}). Toàn bộ lần chạy mất \evalRuntime\ giây.
+
+\subsection{Kết quả chính}
+Bảng~\ref{tab:eval-main} so sánh các phương pháp tại $K=10$ (in đậm là giá trị tốt nhất mỗi cột độ chính xác) và Bảng~\ref{tab:eval-k} cho thấy NDCG và Recall theo $K$. Hình~\ref{fig:eval-bars} minh họa.
+
+\begin{table}[H]
+\centering\scriptsize
+\input{generated/tab_eval_main}
+\caption{So sánh các phương pháp tại $K=10$.}\label{tab:eval-main}
+\end{table}
+\begin{table}[H]
+\centering\small
+\input{generated/tab_eval_k}
+\caption{NDCG@K và Recall@K theo $K$.}\label{tab:eval-k}
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{eval_main_bars.pdf}
+\caption{Các chỉ số chính của từng phương pháp.}\label{fig:eval-bars}
+\end{figure}
+
+\paragraph{Nhận xét.}
+\begin{enumerate}
+    \item Mọi phương pháp dựa trên dữ liệu đều vượt \emph{Random} rất xa (NDCG@10 từ \evNdcgRandomTen\ lên \evNdcgAdjSWTen\ với cấu hình PDF), nên pipeline có học được tín hiệu thật.
+    \item Cấu hình PDF (NDCG@10 $=\evNdcgAdjSWTen$) vượt \emph{Popularity} ($\evNdcgPopularityTen$) nhưng \textbf{thua cosine thô} ($\evNdcgRawTen$). Chúng tôi không che giấu điều này: với bài toán ``đoán phim sẽ thích trong tương lai'', cosine thô hưởng lợi từ thiên lệch phổ biến (độ phổ biến trung bình \evPopRawTen\ so với \evPopAdjSWTen), vốn đúng với dữ liệu thật vì phim phổ biến cũng dễ được chấm cao.
+    \item Đổi lại, adjusted cosine gợi ý đa dạng hơn: độ phủ \evCoverageAdjSWTen\ so với \evCoverageRawTen\ của cosine thô, novelty cao hơn (\evNoveltyAdjSWTen\ so với \evNoveltyRawTen). Với bài toán ``phim tương tự'' thì tính hợp lý nội dung (Mục~\ref{sec:qualitative}) quan trọng hơn việc ``đoán trúng'' phim phổ biến.
+    \item Significance weighting cải thiện rõ so với không dùng: NDCG@10 từ \evNdcgAdjNoSWTen\ lên \evNdcgAdjSWTen, vì loại bớt các cặp có ít người chung nhưng cosine cao do ngẫu nhiên.
+    \item \emph{Popularity} có độ phủ chỉ \evCoveragePopularityTen: thuần túy gợi ý phim hot, không hữu ích cho ``phim tương tự''.
+\end{enumerate}
+
+\subsection{Ablation: độ nhạy tham số}
+Bảng~\ref{tab:ablation} và Hình~\ref{fig:ablation} thay đổi từng tham số một, giữ nguyên các tham số khác ở giá trị mặc định (in đậm).
+
+\begin{table}[H]
+\centering\scriptsize
+\input{generated/tab_ablation}
+\caption{Ablation tại $K=10$ (giá trị in đậm là mặc định của hệ thống).}\label{tab:ablation}
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{eval_ablation.pdf}
+\caption{Độ nhạy của NDCG@10 và độ phủ đối với từng tham số.}\label{fig:ablation}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{SIGNIFICANCE\_THRESHOLD}: tăng ngưỡng làm NDCG@10 tăng từ \ablSigOneNdcgTen\ ($N=1$) lên \ablSigTwentyNdcgTen\ ($N=20$) và \ablSigFiftyNdcgTen\ ($N=50$), nhưng độ phủ giảm từ \ablSigOneCoverageTen\ xuống \ablSigFiftyCoverageTen: giảm nhiễu đổi lấy việc dồn gợi ý vào phim phổ biến. Giá trị mặc định $N=10$ là một điểm trung gian chứ không phải điểm tối ưu về độ chính xác.
+    \item \textbf{MIN\_COMMON\_RATERS}: gần như không ảnh hưởng (NDCG@10 \ablMinOneNdcgTen\ so với \ablMinFiveNdcgTen), vì significance weighting đã làm giảm điểm các cặp ít người chung.
+    \item \textbf{CANDIDATE\_K}: $20$ ứng viên làm giảm nhẹ NDCG@10 (\ablCandTwentyNdcgTen) còn từ $60$ lên $100$ gần như không thay đổi (\ablCandHundredNdcgTen), nên $60$ là đủ.
+\end{itemize}
+
+\subsection{Đánh giá định tính}\label{sec:qualitative}
+Chúng tôi xem danh sách gợi ý của $10$ phim nổi tiếng (\code{results/qualitative.csv}). Bảng~\ref{tab:qual-summary} tóm tắt: độ tương đồng thể loại trung bình (Jaccard giữa tập thể loại phim nguồn và phim gợi ý), số người chung, số phim cùng series trong top 10 và số đánh giá ít nhất của một phim gợi ý.
+
+\begin{table}[H]
+\centering\scriptsize
+\input{generated/tab_qual_summary}
+\caption{Tóm tắt đánh giá định tính (top 10 mỗi phim).}\label{tab:qual-summary}
+\end{table}
+
+\paragraph{Trường hợp tốt.} \emph{Toy Story} (Bảng~\ref{tab:qual-toy}) cho các phim hoạt hình/gia đình cùng thời, kèm các phần tiếp theo trong series; số người chung rất lớn nên điểm tương đồng đáng tin. Tương tự với \emph{Star Wars: Episode IV}.
+\begin{table}[H]
+\centering\scriptsize
+\input{generated/tab_qual_toystory}
+\caption{Năm phim gợi ý đầu tiên cho Toy Story (1995).}\label{tab:qual-toy}
+\end{table}
+\begin{table}[H]
+\centering\scriptsize
+\input{generated/tab_qual_matrix}
+\caption{Năm phim gợi ý đầu tiên cho The Matrix (1999).}\label{tab:qual-matrix}
+\end{table}
+
+\paragraph{Trường hợp yếu.} \emph{Titanic} (Bảng~\ref{tab:qual-titanic}) có độ tương đồng thể loại trung bình rất thấp ($0{,}09$) và trung vị số người chung chỉ $12{,}5$: danh sách chủ yếu là các phim được cùng nhóm người dùng chấm cao chứ không phải phim lãng mạn/thảm họa tương tự, và nhiều gợi ý dựa trên rất ít người chung (nhỏ nhất $9$). Đây là biểu hiện của việc đồng xuất hiện giữa phim phổ biến không đồng nghĩa tương tự nội dung, và là hạn chế đã biết của CF thuần: không dùng thuộc tính nội dung nên không sửa được.
+\begin{table}[H]
+\centering\scriptsize
+\input{generated/tab_qual_titanic}
+\caption{Năm phim gợi ý đầu tiên cho Titanic (1997).}\label{tab:qual-titanic}
+\end{table}
+
+\subsection{Hạn chế của đánh giá}
+\begin{itemize}
+    \item Tập kiểm thử nhỏ (\evalUsers\ người dùng); khoảng chênh lệch nhỏ giữa các cấu hình (đặc biệt trong ablation) có thể nằm trong sai số lấy mẫu. Chúng tôi không tính khoảng tin cậy nên không khẳng định ý nghĩa thống kê.
+    \item Chỉ số đo dự đoán sở thích tương lai theo người dùng, còn sản phẩm cuối là ``phim tương tự'' theo phim; hai bài toán liên quan nhưng không đồng nhất.
+    \item Một lần chia dữ liệu theo thời gian, một lần chạy; không lặp để đo phương sai (Random dùng seed cố định).
+    \item Không so với các mô hình hiện đại (ma trận phân rã, mạng nơ-ron) vì ngoài phạm vi.
+\end{itemize}

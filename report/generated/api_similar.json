@@ -1,0 +1,31 @@
+{
+  "movie": {
+    "movie_id": 1,
+    "title": "Toy Story (1995)",
+    "genres": "Adventure|Animation|Children|Comedy|Fantasy",
+    "average_rating": 3.9209,
+    "rating_count": 215
+  },
+  "recommendations": [
+    {
+      "movie_id": 3114,
+      "title": "Toy Story 2 (1999)",
+      "genres": "Adventure|Animation|Children|Comedy|Fantasy",
+      "average_rating": 3.8608,
+      "rating_count": 97,
+      "similarity": 0.372693,
+      "common_raters": 81,
+      "rank": 1
+    },
+    {
+      "movie_id": 588,
+      "title": "Aladdin (1992)",
+      "genres": "Adventure|Animation|Children|Comedy|Musical",
+      "average_rating": 3.7924,
+      "rating_count": 183,
+      "similarity": 0.29832,
+      "common_raters": 107,
+      "rank": 2
+    }
+  ]
+}

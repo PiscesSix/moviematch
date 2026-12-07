@@ -1,0 +1,16 @@
+[
+  {
+    "movie_id": 1,
+    "title": "Toy Story (1995)",
+    "genres": "Adventure|Animation|Children|Comedy|Fantasy",
+    "average_rating": 3.9209,
+    "rating_count": 215
+  },
+  {
+    "movie_id": 3114,
+    "title": "Toy Story 2 (1999)",
+    "genres": "Adventure|Animation|Children|Comedy|Fantasy",
+    "average_rating": 3.8608,
+    "rating_count": 97
+  }
+]

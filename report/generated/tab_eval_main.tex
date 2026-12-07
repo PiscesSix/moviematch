@@ -1,0 +1,11 @@
+\begin{tabular}{lrrrrrrr}
+\toprule
+Phương pháp & P@10 & R@10 & HR@10 & NDCG@10 & MAP@10 & Độ phủ & Độ phổ biến TB \\
+\midrule
+Random & 0{,}0066 & 0{,}0055 & 0{,}0660 & 0{,}0082 & 0{,}0031 & 95{,}0\% & 32{,}2 \\
+Popularity & 0{,}0576 & 0{,}0604 & 0{,}3194 & 0{,}0779 & 0{,}0381 & 5{,}3\% & 216{,}3 \\
+Item-kNN cosine thô & \textbf{0{,}0891} & \textbf{0{,}0966} & \textbf{0{,}4635} & \textbf{0{,}1145} & \textbf{0{,}0562} & 30{,}1\% & 136{,}8 \\
+Adjusted cosine (không SW) & 0{,}0604 & 0{,}0655 & 0{,}3837 & 0{,}0851 & 0{,}0401 & 43{,}2\% & 88{,}5 \\
+Adjusted cosine + SW (cấu hình PDF) & 0{,}0719 & 0{,}0748 & 0{,}4167 & 0{,}0970 & 0{,}0471 & 32{,}9\% & 101{,}5 \\
+\bottomrule
+\end{tabular}

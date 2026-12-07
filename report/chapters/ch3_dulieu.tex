@@ -1,0 +1,71 @@
+\section{Dữ liệu}\label{ch:dulieu}
+
+\subsection{MovieLens Latest Small}
+MovieLens là bộ dữ liệu đánh giá phim do nhóm GroupLens (Đại học Minnesota) thu thập từ trang web MovieLens và được dùng rộng rãi trong nghiên cứu hệ gợi ý \cite{harper2015movielens}. Chúng tôi dùng bản \emph{Latest Small} \cite{grouplens-latest}, gồm các tệp:
+\begin{itemize}
+    \item \code{movies.csv}: \code{movieId}, \code{title} (kèm năm phát hành), \code{genres} (nhiều thể loại, ngăn cách bằng ``\code{|}'');
+    \item \code{ratings.csv}: \code{userId}, \code{movieId}, \code{rating} (từ 0{,}5 đến 5{,}0, bước 0{,}5), \code{timestamp};
+    \item \code{tags.csv}, \code{links.csv}: không dùng trong đồ án.
+\end{itemize}
+Bộ dữ liệu có \nMoviesSrc\ dòng trong \code{movies.csv}, trong đó \nMoviesRated\ phim thực sự có đánh giá; \nRatings\ lượt đánh giá của \nUsers\ người dùng, từ \timeStart\ đến \timeEnd. Mỗi người dùng có ít nhất \minUserRatings\ đánh giá. Chúng tôi lưu ý thêm (như tài liệu hướng dẫn) rằng các bản ``Latest'' của MovieLens thay đổi theo thời gian nên không phù hợp làm mốc nghiên cứu tái lập dài hạn; báo cáo này gắn với đúng tệp tải xuống ngày thực hiện.
+
+\subsection{Thống kê mô tả}
+Điểm đánh giá trung bình toàn bộ là \ratingMean. Hình~\ref{fig:rating-dist} cho thấy người dùng ưu tiên điểm nguyên và cao: các mức $3{,}0$ và $4{,}0$ chiếm tỉ trọng lớn nhất, còn các mức thấp ($0{,}5$--$1{,}5$) hiếm. Phân phối này là lý do cần trừ trung bình của từng người dùng: ``4 sao'' của người luôn chấm cao khác ý nghĩa với ``4 sao'' của người khắt khe.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\textwidth]{eda_rating_dist.pdf}
+    \caption{Phân phối điểm đánh giá trong MovieLens Latest Small.}\label{fig:rating-dist}
+\end{figure}
+
+\paragraph{Đuôi dài ở phía phim.} Số đánh giá theo phim lệch rất mạnh: trung vị chỉ là \medianMovieRatings\ đánh giá trên mỗi phim, trong khi phim nhiều đánh giá nhất có \maxRatingsMovie. Hình~\ref{fig:longtail} (trái) vẽ số đánh giá theo hạng của phim trên thang log; hình phải là histogram trên thang log. Đường đứt đỏ là ngưỡng lọc $10$ đánh giá: có \nMoviesLtMin\ phim (\shareLtMinMovies\ số phim có đánh giá) nằm dưới ngưỡng và bị loại khỏi mô hình, nhưng \nMoviesKept\ phim còn lại vẫn chiếm \shareKeptRatings\ tổng số lượt đánh giá.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{eda_movie_longtail.pdf}
+    \caption{Số đánh giá mỗi phim (đuôi dài) và ngưỡng lọc $\mathrm{MIN\_RATINGS\_PER\_MOVIE}=10$.}\label{fig:longtail}
+\end{figure}
+
+\paragraph{Phía người dùng.} Trung vị mỗi người dùng đã đánh giá \medianUserRatings\ phim, người tích cực nhất có \maxUserRatings\ đánh giá (Hình~\ref{fig:users}); một số ít người dùng rất tích cực đóng góp một phần đáng kể lượng dữ liệu.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\textwidth]{eda_user_activity.pdf}
+    \caption{Số đánh giá mỗi người dùng (thang log).}\label{fig:users}
+\end{figure}
+
+\paragraph{Thể loại.} Hình~\ref{fig:genres} và Bảng~\ref{tab:genres} liệt kê 15 thể loại có nhiều phim nhất; \emph{Drama} và \emph{Comedy} áp đảo. Thể loại chỉ được dùng để hiển thị và để kiểm tra định tính (Mục~\ref{sec:qualitative}); thuật toán không dùng thể loại.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.54\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{eda_genres.pdf}
+        \captionof{figure}{15 thể loại có nhiều phim nhất.}\label{fig:genres}
+    \end{minipage}\hfill
+    \begin{minipage}{0.4\textwidth}
+        \centering
+        \small
+        \input{generated/tab_genres}
+        \captionof{table}{Số phim theo thể loại.}\label{tab:genres}
+    \end{minipage}
+\end{figure}
+
+\subsection{Độ thưa của ma trận}
+Nếu giữ mọi phim có đánh giá thì mật độ ma trận người dùng $\times$ phim chỉ là \fullDensity. Sau khi lọc phim dưới $10$ đánh giá, ma trận phim $\times$ người dùng có kích thước $\nMoviesKept\times\nUsers$ với \nNnz\ phần tử khác 0, tức mật độ \matrixDensity: dày hơn đáng kể nhưng vẫn rất thưa, nên lưu dạng CSR và dùng phép toán thưa là bắt buộc.
+
+\subsection{Lý do chọn ngưỡng 10 đánh giá}
+Đo độ tương đồng giữa hai vector chỉ có vài phần tử khác 0 rất nhiễu: một vài người dùng trùng ý có thể tạo cosine gần 1 một cách ngẫu nhiên. Ngưỡng $10$ là một thoả hiệp: đủ thấp để giữ \shareKeptRatings\ lượng dữ liệu, đủ cao để loại bớt các phim mà thống kê không thể tin cậy. Trên mỗi phim còn lại, các ngưỡng bổ sung ở cấp \emph{cặp} (\code{MIN\_COMMON\_RATERS}, \code{SIGNIFICANCE\_THRESHOLD}) tiếp tục lọc nhiễu. Hình~\ref{fig:sim} (kết quả của pipeline, Chương~\ref{ch:caidat}) cho thấy trung vị số người đánh giá chung của các cặp được lưu là \medianCommon, và \shareCommonLtTen\ cặp có dưới $10$ người đánh giá chung (những cặp này bị significance weighting giảm điểm).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{eda_similarity.pdf}
+    \caption{Phân phối số người đánh giá chung và độ tương đồng cuối cùng của các cặp phim được lưu.}\label{fig:sim}
+\end{figure}
+
+\subsection{Phân phối điểm (bảng số liệu)}
+\begin{table}[H]
+    \centering
+    \input{generated/tab_rating_dist}
+    \caption{Số lượt đánh giá theo từng mức điểm.}\label{tab:rating-dist}
+\end{table}

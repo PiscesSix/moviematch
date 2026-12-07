@@ -1,0 +1,220 @@
+% Báo cáo đồ án MovieMatch (DA4) -- hệ thống gợi ý phim MovieLens.
+% Biên dịch trên Overleaf: Menu > Compiler = pdfLaTeX, rồi Recompile (2-3 lần để có mục lục, tham chiếu, tài liệu tham khảo).
+% Mọi con số/bảng nằm trong generated/ do scripts/export_tables.py sinh từ results/.
+\documentclass[12pt]{article}
+\usepackage[a4paper]{geometry}
+\usepackage[utf8]{vietnam}
+
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+
+\def\mydate{\leavevmode\hbox{\the\year-\twodigits\month-\twodigits\day}}
+\def\twodigits#1{\ifnum#1<10 0\fi\the#1}
+
+\usepackage{indentfirst}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{anysize}
+\marginsize{3cm}{2cm}{2.5cm}{2.5cm} % {trái}{phải}{trên}{dưới}
+\usepackage{setspace}
+\setstretch{1.3}
+\usepackage{parskip}
+\usepackage[colorlinks=false,plainpages=false]{hyperref}
+\usepackage{xurl}
+
+\usepackage{xcolor}
+\definecolor{istblue}{RGB}{3, 171, 230}
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{graylight}{cmyk}{.30,0,0,.67}
+\definecolor{accent}{RGB}{91,75,219}
+
+\usepackage{listings}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=4,
+    frame=single,
+    rulecolor=\color{codegray},
+    language=Python,
+}
+\lstset{style=mystyle}
+\lstset{literate=%
+    {±}{{$\pm$}}1 {à}{{\`{a}}}1 {á}{{\'{a}}}1 {â}{{\^{a}}}1 %
+    {ã}{{\~{a}}}1 {ê}{{\^{e}}}1 {ì}{{\`{i}}}1 {ò}{{\`{o}}}1 %
+    {ó}{{\'{o}}}1 {ô}{{\^{o}}}1 {ù}{{\`{u}}}1 {ú}{{\'{u}}}1 %
+    {ă}{{\u{a}}}1 {Đ}{{\DJ}}1 {đ}{{\dj}}1 {ư}{{\uhorn}}1 %
+    {ạ}{{\d{a}}}1 {Ả}{{\h{A}}}1 {ả}{{\h{a}}}1 {ấ}{{\'{\^{a}}}}1 %
+    {ầ}{{\`{\^{a}}}}1 {ẩ}{{\h{\^{a}}}}1 {ẫ}{{\~{\^{a}}}}1 {ậ}{{\d{\^{a}}}}1 %
+    {ằ}{{\`{\u{a}}}}1 {ẵ}{{\~{\u{a}}}}1 {ặ}{{\d{\u{a}}}}1 {ẽ}{{\~{e}}}1 %
+    {ế}{{\'{\^{e}}}}1 {ể}{{\h{\^{e}}}}1 {ệ}{{\d{\^{e}}}}1 {ị}{{\d{i}}}1 %
+    {ỏ}{{\h{o}}}1 {ố}{{\'{\^{o}}}}1 {ồ}{{\`{\^{o}}}}1 {ổ}{{\h{\^{o}}}}1 %
+    {ỗ}{{\~{\^{o}}}}1 {ộ}{{\d{\^{o}}}}1 {ớ}{{\'{\ohorn}}}1 {ợ}{{\d{\ohorn}}}1 %
+    {ụ}{{\d{u}}}1 {ủ}{{\h{u}}}1 {ử}{{\h{\uhorn}}}1 {ữ}{{\~{\uhorn}}}1 %
+    {ự}{{\d{\uhorn}}}1 {—}{{---}}3
+}
+\lstdefinelanguage{json}{
+    basicstyle=\ttfamily\footnotesize, showstringspaces=false,
+    string=[b]", stringstyle=\color{codepurple},
+    morecomment=[l]{//},
+}
+
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta,fit,backgrounds,shapes.geometric}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{mathtools}
+
+% ---- thông tin bìa: điền ở đây ------------------------------------------------
+\newcommand{\truongdh}{ĐẠI HỌC ĐÀ NẴNG}
+\newcommand{\truong}{TRƯỜNG ĐẠI HỌC SƯ PHẠM}
+\newcommand{\khoa}{KHOA TOÁN TIN}
+\newcommand{\monhoc}{MÔN HỌC HỌC MÁY NÂNG CAO}
+\newcommand{\gvhd}{Ts. Phan Trần Đức Minh}
+\newcommand{\sinhvien}{La Thị Mỹ Hoà}
+\newcommand{\lop}{24CKDL}
+\newcommand{\noithang}{Đà Nẵng, tháng 12 năm 2026}
+\newcommand{\repourl}{https://github.com/PiscesSix/moviematch}
+\newcommand{\deployurl}{\textit{[chưa triển khai -- điền URL Render nếu có]}}
+
+% Việc còn dở: hiện chữ đỏ để dễ tìm; gõ \todo{...} khi chưa có số liệu
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\graphicspath{{figures/}{../figures/}}
+\IfFileExists{src/scripts/build_recommendations.py}{\def\srcdir{src/}}{\def\srcdir{../}}
+
+\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\arraystretch}{1.12}
+\input{generated/macros}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small MovieMatch -- hệ thống gợi ý phim}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\begin{document}
+
+% ------------------------------------------------------------------ bìa
+\begin{titlepage}
+    \begin{tikzpicture}[overlay,remember picture]
+    \draw [line width=3pt]
+        ($ (current page.north west) + (1cm,-1cm) $) rectangle
+        ($ (current page.south east) + (-1cm,1cm) $);
+    \draw [line width=0.5pt]
+        ($ (current page.north west) + (1.2cm,-1.2cm) $) rectangle
+        ($ (current page.south east) + (-1.2cm,1.2cm) $);
+    \end{tikzpicture}
+
+    \centering
+    {\scshape\LARGE \truongdh \par}
+    {\scshape\LARGE \truong \par}
+    {\scshape\Large \khoa \par}
+    \vspace{1cm}
+    \IfFileExists{logo.png}{%
+        \includegraphics[width=6cm,height=6cm,keepaspectratio]{logo.png}\par
+        \vspace{0.5cm}}{\vspace{2.5cm}}
+    {\huge\bfseries Xây dựng và triển khai\\[4pt] hệ thống gợi ý phim MovieMatch\par}
+    \vspace{0.6cm}
+    {\Large Item--item collaborative filtering, FastAPI, PostgreSQL\\ và MovieLens Latest Small\par}
+    \vspace{2cm}
+    {\Large \textbf{\textit{\monhoc}}\par}
+    \vspace{1.5cm}
+    {\large \textbf{Giáo viên hướng dẫn}: \gvhd\par}
+    {\large \textbf{Sinh viên thực hiện}: \sinhvien\par}
+    {\large \textbf{Lớp}: \lop\par}
+    \vfill
+    {\itshape \large \noithang\par}
+\end{titlepage}
+
+% ------------------------------------------------------------------ lời cảm ơn, nhận xét
+\newpage
+\thispagestyle{empty}
+\begin{center}{\Large\bfseries LỜI CẢM ƠN}\end{center}
+\vspace{0.5cm}
+Chúng tôi xin chân thành cảm ơn \gvhd\ đã định hướng đề tài, góp ý về phương pháp đánh giá và bố cục báo cáo trong suốt quá trình thực hiện. Chúng tôi cũng cảm ơn nhóm GroupLens (Đại học Minnesota) đã công bố bộ dữ liệu MovieLens, cộng đồng mã nguồn mở của FastAPI, scikit-learn, SQLAlchemy và PostgreSQL, cùng nền tảng Render đã cung cấp gói dịch vụ miễn phí để thử nghiệm triển khai.
+
+\todo{Bổ sung lời cảm ơn cá nhân (gia đình, bạn bè, nhóm) nếu muốn}
+
+\newpage
+\thispagestyle{empty}
+\begin{center}{\Large\bfseries NHẬN XÉT CỦA GIÁO VIÊN HƯỚNG DẪN}\end{center}
+\vspace{0.8cm}
+\foreach \i in {1,...,22}{\noindent\rule{\linewidth}{0.3pt}\\[0.7cm]}
+\vfill
+\hfill\parbox{6cm}{\centering \textit{Đà Nẵng, ngày \ \ \ tháng \ \ \ năm \ \ \ \ \ \ \ \ \\ Giáo viên hướng dẫn}}
+
+\newpage
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+
+\section*{Danh mục từ viết tắt}
+\addcontentsline{toc}{section}{Danh mục từ viết tắt}
+\begin{tabular}{@{}ll@{}}
+API & Application Programming Interface (giao diện lập trình ứng dụng)\\
+CF & Collaborative Filtering (lọc cộng tác)\\
+CSV & Comma-Separated Values\\
+EDA & Exploratory Data Analysis (phân tích dữ liệu khám phá)\\
+ERD & Entity--Relationship Diagram (sơ đồ thực thể -- quan hệ)\\
+HR & Hit Rate\\
+kNN & $k$ Nearest Neighbors ($k$ láng giềng gần nhất)\\
+MAP & Mean Average Precision\\
+NDCG & Normalized Discounted Cumulative Gain\\
+ORM & Object--Relational Mapping\\
+REST & Representational State Transfer\\
+SW & Significance Weighting (trọng số ý nghĩa thống kê)\\
+\end{tabular}
+
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chapters/ch1_gioithieu}
+\input{chapters/ch2_lythuyet}
+\input{chapters/ch3_dulieu}
+\input{chapters/ch4_thietke}
+\input{chapters/ch5_caidat}
+\input{chapters/ch6_thucnghiem}
+\input{chapters/ch7_trienkhai}
+\input{chapters/ch8_ketluan}
+
+\newpage
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\bibliographystyle{ieeetr}
+\bibliography{refs}
+
+\appendix
+\input{chapters/appendix}
+
+\end{document}
