@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+Phương pháp & \multicolumn{3}{c}{NDCG@K} & \multicolumn{3}{c}{Recall@K} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & $K=5$ & $K=10$ & $K=20$ & $K=5$ & $K=10$ & $K=20$ \\
+\midrule
+Random & 0{,}0075 & 0{,}0082 & 0{,}0087 & 0{,}0031 & 0{,}0055 & 0{,}0082 \\
+Popularity & 0{,}0791 & 0{,}0779 & 0{,}0858 & 0{,}0357 & 0{,}0604 & 0{,}0994 \\
+Item-kNN cosine thô & 0{,}1089 & 0{,}1145 & 0{,}1263 & 0{,}0524 & 0{,}0966 & 0{,}1521 \\
+Adjusted cosine (không SW) & 0{,}0869 & 0{,}0851 & 0{,}0918 & 0{,}0431 & 0{,}0655 & 0{,}1007 \\
+Adjusted cosine + SW (cấu hình PDF) & 0{,}0975 & 0{,}0970 & 0{,}1052 & 0{,}0480 & 0{,}0748 & 0{,}1155 \\
+\bottomrule
+\end{tabular}

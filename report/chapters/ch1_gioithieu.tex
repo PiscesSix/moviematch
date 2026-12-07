@@ -1,0 +1,29 @@
+\section{Giới thiệu}\label{ch:gioithieu}
+
+\subsection{Bối cảnh}
+Các dịch vụ xem phim trực tuyến hiện có danh mục hàng nghìn đến hàng chục nghìn phim. Người dùng không thể duyệt hết danh mục này, nên một hệ gợi ý (\emph{recommender system}) đóng vai trò thu hẹp không gian lựa chọn: thay vì bắt người dùng tự tìm, hệ thống đề xuất những phim có khả năng phù hợp với sở thích của họ \cite{ricci2015handbook}. Hệ gợi ý dựa trên \emph{lọc cộng tác} (collaborative filtering, CF) khai thác một ý tưởng đơn giản nhưng hiệu quả: những người từng đánh giá giống nhau trong quá khứ nhiều khả năng sẽ đánh giá giống nhau trong tương lai \cite{resnick1994grouplens}. Trong họ CF, phương pháp \emph{item--item} do Sarwar và cộng sự đề xuất \cite{sarwar2001item} so sánh các \emph{phim} với nhau dựa trên mẫu đánh giá của cộng đồng, và đã được dùng ở quy mô công nghiệp, chẳng hạn trong hệ thống gợi ý của Amazon \cite{linden2003amazon}.
+
+\subsection{Bài toán}
+Đồ án giải quyết bài toán \emph{``phim tương tự''} (\emph{more like this}): cho một phim do người dùng chọn, trả về tối đa 20 phim khác có mẫu đánh giá tương tự, kèm điểm tương đồng, số người đánh giá chung, thể loại và điểm đánh giá trung bình. Đây không phải gợi ý cá nhân hóa theo hồ sơ của người đang truy cập; hệ thống không yêu cầu đăng nhập và không thu thập thêm đánh giá mới.
+
+\subsection{Mục tiêu}
+\begin{enumerate}
+    \item Xây pipeline ngoại tuyến (offline) tính độ tương đồng item--item bằng \emph{adjusted cosine} trên ma trận thưa, có hiệu chỉnh bằng \emph{significance weighting} \cite{herlocker1999algorithmic}.
+    \item Xây ứng dụng web chỉ đọc kết quả đã tính: giao diện HTML (Jinja2) và REST API (FastAPI) tại \code{/docs}.
+    \item Lưu kết quả trong PostgreSQL và cấu hình triển khai lên Render Web Service gói miễn phí (512~MB RAM, 0{,}1 CPU).
+    \item Bổ sung \emph{đánh giá định lượng} mà tài liệu hướng dẫn chưa có: chia dữ liệu theo thời gian, so sánh với các baseline, phân tích độ nhạy tham số (ablation) và kiểm tra định tính.
+\end{enumerate}
+
+\subsection{Phạm vi}
+Phiên bản đầu cố ý nhỏ: không đăng nhập, không thu thập rating mới, không Redis/Celery/FAISS/pgvector, không frontend React và không tiến trình nền. Dữ liệu là MovieLens Latest Small (\nRatings\ lượt đánh giá của \nUsers\ người dùng cho \nMoviesRated\ phim có đánh giá). Chúng tôi không dùng bản Full vì mục tiêu là một hệ thống đủ nhỏ để hiểu, kiểm thử và chạy trên tài nguyên miễn phí.
+
+\subsection{Đóng góp}
+\begin{itemize}
+    \item Hiện thực đầy đủ hệ thống theo tài liệu hướng dẫn, kèm danh sách các lỗi và điều chỉnh đã sửa (Mục~\ref{sec:changes}).
+    \item Tối ưu bước đếm người đánh giá chung: dùng ma trận đồng xuất hiện $\mathbf{O}\mathbf{O}^{\top}$ thay vì nhân từng cặp trong vòng lặp, có test chứng minh kết quả không đổi.
+    \item Quy trình đánh giá offline có thể lặp lại (seed cố định, mọi kết quả ghi ra \code{results/}) và phân tích trung thực: cấu hình trong tài liệu hướng dẫn \emph{không} phải cấu hình tốt nhất theo các chỉ số xếp hạng (Chương~\ref{ch:thucnghiem}).
+    \item Báo cáo này sinh các bảng và con số tự động từ \code{results/}, nên không có số liệu nhập tay.
+\end{itemize}
+
+\subsection{Bố cục báo cáo}
+Chương~\ref{ch:lythuyet} trình bày cơ sở lý thuyết. Chương~\ref{ch:dulieu} mô tả dữ liệu. Chương~\ref{ch:thietke} phân tích và thiết kế hệ thống. Chương~\ref{ch:caidat} nêu chi tiết cài đặt. Chương~\ref{ch:thucnghiem} báo cáo thực nghiệm và đánh giá. Chương~\ref{ch:trienkhai} mô tả triển khai và vận hành. Chương~\ref{ch:ketluan} kết luận và đề xuất hướng phát triển. Mã nguồn đặt tại \url{\repourl}.

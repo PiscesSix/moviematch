@@ -1,0 +1,83 @@
+\section{Cơ sở lý thuyết}\label{ch:lythuyet}
+
+\subsection{Hệ gợi ý}
+Hệ gợi ý thường được chia thành ba nhóm \cite{ricci2015handbook}:
+\begin{itemize}
+    \item \textbf{Dựa trên nội dung} (\emph{content-based}): gợi ý các mục có thuộc tính (thể loại, diễn viên, mô tả) giống mục mà người dùng từng thích. Không cần dữ liệu của người khác nhưng phụ thuộc chất lượng thuộc tính.
+    \item \textbf{Lọc cộng tác} (\emph{collaborative filtering}): chỉ dùng ma trận tương tác người dùng--mục, không cần hiểu nội dung. Gồm hai họ chính là \emph{user-based} và \emph{item-based}.
+    \item \textbf{Lai} (\emph{hybrid}): kết hợp các nguồn tín hiệu trên để bù nhược điểm của nhau (ví dụ dùng nội dung cho phim mới chưa có đánh giá).
+\end{itemize}
+Đồ án thuộc nhóm lọc cộng tác item-based và không dùng thuộc tính nội dung.
+
+\subsection{User-based và item-based CF}
+Ký hiệu $U$ là tập người dùng, $I$ là tập phim, $r_{ui}$ là điểm người dùng $u$ chấm cho phim $i$ (chỉ xác định khi $u$ đã đánh giá $i$), $U_i$ là tập người đã đánh giá phim $i$ và $\bar r_u$ là điểm trung bình của $u$.
+
+\textbf{User-based CF} \cite{resnick1994grouplens} tìm những người dùng giống $u$ rồi tổng hợp đánh giá của họ. Hạn chế là số người dùng lớn và hồ sơ của họ thay đổi liên tục, nên ma trận tương đồng phải tính lại thường xuyên.
+
+\textbf{Item-based CF} \cite{sarwar2001item} so sánh các phim với nhau. Lý do nó phù hợp với hệ thống này:
+\begin{itemize}
+    \item Mẫu đánh giá của một phim ổn định hơn nhiều so với hồ sơ của người dùng, nên bảng tương đồng có thể tính ngoại tuyến và dùng lại lâu dài.
+    \item Số phim thường ít hơn số người dùng ở các hệ thống lớn, và với mỗi phim chỉ cần lưu $K$ láng giềng gần nhất.
+    \item Khi phục vụ, truy vấn chỉ là đọc một danh sách đã sắp xếp sẵn; không phải tính toán theo yêu cầu \cite{linden2003amazon}.
+\end{itemize}
+
+\subsection{Các độ đo tương đồng}
+Với hai phim $i,j$, ta xem mỗi phim là một vector trong không gian người dùng.
+
+\textbf{Cosine thô.}
+\begin{equation}
+    \cos(i,j)=\frac{\sum_{u} r_{ui}\,r_{uj}}{\sqrt{\sum_{u} r_{ui}^{2}}\,\sqrt{\sum_{u} r_{uj}^{2}}},
+\end{equation}
+trong đó giá trị thiếu được coi bằng $0$. Vì mọi điểm đánh giá đều dương nên cosine thô luôn dương và bị chi phối bởi việc ``hai phim cùng được nhiều người xem'' hơn là việc người ta có thích chúng như nhau hay không.
+
+\textbf{Pearson} trừ trung bình của \emph{phim} trước khi tính tương quan trên tập người đánh giá chung. Cách này loại bỏ chênh lệch về độ ``dễ'' của phim nhưng không xử lý việc người dùng khắt khe hay dễ tính.
+
+\textbf{Adjusted cosine} \cite{sarwar2001item} trừ trung bình của \emph{người dùng}:
+\begin{equation}
+    r'_{ui}=r_{ui}-\bar r_u .
+\end{equation}
+Sarwar và cộng sự định nghĩa
+\begin{equation}\label{eq:adj-sarwar}
+    s_{\text{Sarwar}}(i,j)=\frac{\sum_{u\in U_i\cap U_j} r'_{ui}\,r'_{uj}}{\sqrt{\sum_{u\in U_i\cap U_j}(r'_{ui})^{2}}\;\sqrt{\sum_{u\in U_i\cap U_j}(r'_{uj})^{2}}},
+\end{equation}
+nghĩa là cả tử số lẫn hai căn ở mẫu số chỉ cộng trên những người đã đánh giá \emph{cả hai} phim.
+
+\textbf{Công thức trong tài liệu hướng dẫn và trong đồ án.} Vector của phim $i$ là $\mathbf{x}_i=(r'_{ui})_{u\in U}$ với giá trị thiếu $=0$, và độ tương đồng là cosine của hai vector này:
+\begin{equation}\label{eq:adj-pdf}
+    s(i,j)=\frac{\sum_{u\in U} r'_{ui}\,r'_{uj}}{\sqrt{\sum_{u\in U}(r'_{ui})^{2}}\;\sqrt{\sum_{u\in U}(r'_{uj})^{2}}}.
+\end{equation}
+Vì giá trị thiếu bằng $0$ nên tử số vẫn chỉ cộng trên $U_i\cap U_j$; \emph{khác biệt nằm ở mẫu số}: mỗi căn được tính trên \emph{toàn bộ} người đã đánh giá phim tương ứng ($U_i$ và $U_j$) chứ không chỉ trên phần giao. Do đó $|s(i,j)|\le |s_{\text{Sarwar}}(i,j)|$, và hai phim có ít người đánh giá chung bị ``kéo xuống'' tự nhiên. Đây là một dạng co giãn (\emph{shrinkage}) ngầm, cộng thêm với significance weighting bên dưới; thực nghiệm ở Chương~\ref{ch:thucnghiem} cho thấy hai cơ chế này tác động lên chất lượng xếp hạng.
+
+\subsection{Significance weighting}
+Hai phim chỉ có vài người đánh giá chung có thể cho cosine rất cao do ngẫu nhiên. Herlocker và cộng sự \cite{herlocker1999algorithmic} đề xuất nhân độ tương đồng với một hệ số giảm khi số người đánh giá chung ít. Gọi $n_{ij}=|U_i\cap U_j|$ và $N$ là ngưỡng, đồ án dùng
+\begin{equation}\label{eq:sw}
+    s_{\text{final}}(i,j)=s(i,j)\cdot\min\!\Big(\frac{n_{ij}}{N},\,1\Big),\qquad N=10 .
+\end{equation}
+Cặp phim có $n_{ij}\ge N$ giữ nguyên điểm; cặp có $n_{ij}<N$ bị giảm tuyến tính. Ngoài ra các cặp có $n_{ij}<3$ (tham số \code{MIN\_COMMON\_RATERS}) bị loại hẳn.
+
+\subsection{kNN trên ma trận thưa}
+Ma trận phim $\times$ người dùng $\mathbf{R}'$ (các giá trị $r'_{ui}$) rất thưa: chỉ một phần nhỏ ô có đánh giá. Lưu dưới dạng CSR (\emph{compressed sparse row}) chỉ tốn bộ nhớ theo số phần tử khác 0. Tìm $K$ láng giềng cosine gần nhất cho mọi phim bằng \emph{brute force} (so sánh với mọi phim khác) có độ phức tạp cỡ $O(n^{2}\cdot \bar d)$ với $\bar d$ là số phần tử khác 0 trung bình trên một hàng; với $n\approx 2\,000$ phim thì chỉ mất vài giây và cho kết quả chính xác, không cần chỉ mục xấp xỉ như FAISS.
+
+Số người đánh giá chung được tính bằng ma trận nhị phân $\mathbf{O}\in\{0,1\}^{n\times|U|}$ ($O_{iu}=1$ nếu $u$ đã đánh giá $i$): $n_{ij}=(\mathbf{O}\mathbf{O}^{\top})_{ij}$.
+
+\subsection{Cold-start, độ thưa và đuôi dài}
+Phim có rất ít đánh giá không đủ dữ liệu để tính tương đồng đáng tin (\emph{cold-start}). Phân phối số đánh giá theo phim có \emph{đuôi dài} (\emph{long-tail}): một nhóm nhỏ phim phổ biến chiếm phần lớn đánh giá, còn đa số phim chỉ có vài đánh giá (xem Chương~\ref{ch:dulieu}). Hai hệ quả: (i) phải đặt ngưỡng lọc phim tối thiểu; (ii) các phương pháp thiên về độ phổ biến sẽ đạt độ chính xác tốt trên các chỉ số xếp hạng nhưng độ phủ thấp.
+
+\subsection{Chỉ số đánh giá top-$N$}
+Với mỗi người dùng $u$ có tập phim \emph{liên quan} $\mathrm{Rel}_u$ trong tập kiểm thử và danh sách gợi ý top-$K$ gồm $K$ phim $(i_1,\dots,i_K)$, đặt $\mathrm{rel}_k=\mathbb{1}[i_k\in \mathrm{Rel}_u]$ và $h_u=\sum_{k}\mathrm{rel}_k$.
+\begin{align}
+    \mathrm{Precision@}K &= \frac{h_u}{K}, &
+    \mathrm{Recall@}K &= \frac{h_u}{|\mathrm{Rel}_u|}, &
+    \mathrm{HR@}K &= \mathbb{1}[h_u>0],\\
+    \mathrm{DCG@}K &= \sum_{k=1}^{K}\frac{\mathrm{rel}_k}{\log_2(k+1)}, &
+    \mathrm{NDCG@}K &= \frac{\mathrm{DCG@}K}{\mathrm{IDCG@}K}, &&
+\end{align}
+trong đó $\mathrm{IDCG@}K=\sum_{k=1}^{\min(|\mathrm{Rel}_u|,K)}1/\log_2(k+1)$ là DCG của danh sách lý tưởng \cite{jarvelin2002cumulated}. Với $P@k$ là precision của $k$ vị trí đầu,
+\begin{equation}
+    \mathrm{AP@}K=\frac{1}{\min(|\mathrm{Rel}_u|,K)}\sum_{k=1}^{K}P@k\cdot \mathrm{rel}_k ,
+\end{equation}
+và MAP là trung bình của AP trên các người dùng được đánh giá. Ngoài độ chính xác, chúng tôi đo:
+\begin{itemize}
+    \item \textbf{Độ phủ danh mục} (\emph{catalog coverage}) $=|\bigcup_u \mathrm{Rec}_u|/|I_{\text{catalog}}|$: tỉ lệ phim trong danh mục từng được gợi ý cho ít nhất một người;
+    \item \textbf{Độ phổ biến trung bình} của phim được gợi ý (số đánh giá trong tập huấn luyện) và \textbf{novelty} $=\overline{-\log_2(\mathrm{pop}_i/|U|)}$ (thông tin riêng trung bình): phương pháp chỉ gợi ý phim hot có độ phổ biến cao và novelty thấp.
+\end{itemize}

@@ -1,0 +1,70 @@
+\section{Cài đặt}\label{ch:caidat}
+
+\subsection{Môi trường}
+Pipeline, đánh giá và các thí nghiệm chạy trên máy phát triển cá nhân; thông tin phần cứng và phiên bản thư viện được \code{scripts/collect\_env.py} ghi vào \code{results/env.json} và hiển thị ở Bảng~\ref{tab:env}.
+
+\begin{table}[H]
+\centering\small
+\input{generated/tab_env}
+\caption{Môi trường thực nghiệm (nguồn: \code{results/env.json}, \code{results/db\_stats.json}).}\label{tab:env}
+\end{table}
+
+Hai nhóm phụ thuộc được tách riêng: \code{requirements.txt} (runtime: FastAPI, Uvicorn, SQLAlchemy, psycopg 3, Jinja2, python-multipart) và \code{requirements-train.txt} (thêm pandas, NumPy, SciPy, scikit-learn). Render chỉ cài tệp đầu; \code{requirements-dev.txt} bổ sung pytest, httpx, matplotlib và Playwright cho kiểm thử, hình vẽ và ảnh chụp màn hình.
+
+\subsection{Pipeline ngoại tuyến}
+\code{scripts/build\_recommendations.py} thực hiện các bước (tham số gom trong \code{Params}, mặc định theo tài liệu hướng dẫn):
+\begin{enumerate}
+    \item Đọc \code{movies.csv}, \code{ratings.csv}; tính số đánh giá và điểm trung bình theo phim.
+    \item Giữ phim có $\ge 10$ đánh giá.
+    \item Trừ trung bình của từng người dùng khỏi mỗi điểm, thu được $r'_{ui}$.
+    \item Dựng ma trận thưa CSR phim $\times$ người dùng $\mathbf{R}'$ (kích thước $\nMoviesKept\times\nUsers$, \nNnz\ phần tử khác 0, mật độ \matrixDensity).
+    \item Với mỗi phim lấy $60$ ứng viên gần nhất theo cosine bằng \code{NearestNeighbors(metric='cosine', algorithm='brute')}.
+    \item Đếm số người đánh giá chung; loại cặp có dưới $3$ người chung.
+    \item Nhân với trọng số $\min(n_{ij}/10,1)$ (công thức~\eqref{eq:sw}), sắp xếp và giữ $20$ phim đầu cho mỗi phim nguồn.
+    \item Ghi \code{movies\_ready.csv} và \code{similarities\_ready.csv}.
+\end{enumerate}
+
+Mã nguồn đầy đủ của pipeline nằm ở Phụ lục~\ref{app:code}.
+
+\paragraph{Kết quả của pipeline.} Bảng~\ref{tab:pipeline-stats} tóm tắt đầu ra và Bảng~\ref{tab:pipeline-time} thời gian chạy từng bước (một lần chạy trên máy ở Bảng~\ref{tab:env}; tổng cộng \timeTotal\ giây).
+
+\begin{table}[H]
+\centering\small
+\input{generated/tab_pipeline_stats}
+\caption{Thống kê đầu vào và đầu ra của pipeline.}\label{tab:pipeline-stats}
+\end{table}
+\begin{table}[H]
+\centering\small
+\input{generated/tab_pipeline_time}
+\caption{Thời gian chạy từng bước của pipeline.}\label{tab:pipeline-time}
+\end{table}
+
+Có \nSimRows\ dòng tương đồng cho \nMoviesWithRec\ phim. Con số này nhỏ hơn tối đa $20\times\nMoviesKept$ vì nhiều phim ít đánh giá có ít hơn $20$ láng giềng đạt ngưỡng $3$ người chung.
+
+\subsection{Tối ưu bước đếm người đánh giá chung}
+Tài liệu hướng dẫn tính $n_{ij}$ bằng cách nhân từng cặp hàng thưa trong vòng lặp. Chúng tôi thay bằng một phép nhân ma trận thưa duy nhất $\mathbf{C}=\mathbf{O}\mathbf{O}^{\top}$ trước vòng lặp, rồi với mỗi phim nguồn chỉ tra một hàng của $\mathbf{C}$. Test \code{test\_cooccurrence\_matches\_legacy\_counting} chạy cả hai cách trên cùng dữ liệu và khẳng định kết quả (id, điểm, số người chung, hạng) giống nhau; cách cũ được giữ lại trong \code{build\_similarity\_table\_legacy} chỉ để so sánh.
+
+\subsection{Nạp dữ liệu vào PostgreSQL}
+\code{scripts/load\_to\_postgres.py} chạy trong một giao dịch: xóa và tạo lại lược đồ từ \code{schema.sql}, nạp \code{movies} rồi \code{movie\_similarities} bằng lệnh \code{COPY} của psycopg 3, cuối cùng \code{ANALYZE}. Dùng \code{COPY} thay vì \code{INSERT} từng dòng nhanh hơn nhiều lần với hàng chục nghìn dòng. Kích thước thực tế sau khi nạp: toàn bộ cơ sở dữ liệu \dbSize, trong đó bảng \code{movies} \dbSizeMovies\ và \code{movie\_similarities} \dbSizeSim\ (gồm chỉ mục; xem Bảng~\ref{tab:dbsize}), thấp hơn xa giới hạn 1~GB.
+
+\begin{table}[H]
+\centering\small
+\input{generated/tab_db_size}
+\caption{Dung lượng các bảng sau khi nạp.}\label{tab:dbsize}
+\end{table}
+
+\subsection{Ứng dụng web}
+\code{app/database.py} tạo \code{Engine} đồng bộ với \code{pool\_pre\_ping=True}, \code{pool\_size=2}, \code{max\_overflow=1}: một worker với vài kết nối là đủ và nằm trong giới hạn kết nối của gói Free. URL \code{postgres://} hoặc \code{postgresql://} do Render cấp được chuẩn hóa sang \code{postgresql+psycopg://}. Truy vấn nằm trong \code{app/queries.py} và dùng tham số ràng buộc (\emph{bound parameters}) để tránh SQL injection; \code{app/main.py} chứa các route. Mô tả endpoint ở Bảng~\ref{tab:api}.
+
+\subsection{Kiểm thử}
+Bộ kiểm thử gồm hai nhóm. \code{tests/test\_pipeline.py} không cần cơ sở dữ liệu: kiểm tra tính tương đương giữa cách đếm mới và cũ, các bất biến (không tự gợi ý, tối đa $20$ dòng mỗi phim, hạng liên tục từ $1$, điểm trong $[-1,1]$, số người chung $\ge 3$). \code{tests/test\_health.py} gọi \code{/health}, tìm kiếm, phim tương tự và 404; các test này bị bỏ qua (\code{skipif}) khi không kết nối được cơ sở dữ liệu để pipeline CI không gãy. Kết quả lần chạy cuối: \textbf{6 test đạt}.
+
+\subsection{Các điều chỉnh so với tài liệu hướng dẫn}\label{sec:changes}
+Khi thực hiện, chúng tôi phát hiện và sửa một số lỗi/điểm chưa ổn trong tài liệu hướng dẫn; danh sách đầy đủ ở \code{docs/CHANGES\_FROM\_GUIDE.md}. Quan trọng nhất:
+\begin{itemize}
+    \item \code{Real} không tồn tại trong SQLAlchemy 2.0 (đúng là \code{REAL}), nên \code{app/models.py} nguyên bản gây \code{ImportError}.
+    \item Đếm người chung trong vòng lặp bằng nhân hàng thưa chậm; thay bằng ma trận đồng xuất hiện (mục trên).
+    \item Ma trận quan hệ \code{int16} dễ tràn khi nhân ma trận; đổi sang \code{int32}.
+    \item Tài liệu nêu ``khoảng 180\,000 quan hệ gợi ý'', nhưng với bản Small mỗi phim chỉ tối đa 20 dòng nên tối đa $20\times\nMoviesKept$ dòng; kết quả thật là \nSimRows\ dòng. Chúng tôi dùng số đo được.
+    \item Xóa hàm không dùng \code{row\_to\_dict}, thêm \code{skipif} cho test cần DB, sửa CSS thẻ có hạng đè lên tiêu đề dài.
+\end{itemize}

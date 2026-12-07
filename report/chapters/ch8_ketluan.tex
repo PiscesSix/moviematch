@@ -1,0 +1,24 @@
+\section{Kết luận và hướng phát triển}\label{ch:ketluan}
+
+\subsection{Kết quả đạt được}
+Đồ án đã xây dựng hệ thống MovieMatch hoàn chỉnh từ dữ liệu thô đến ứng dụng web: pipeline tính độ tương đồng item--item bằng adjusted cosine có significance weighting (\nSimRows\ quan hệ cho \nMoviesWithRec\ phim), cơ sở dữ liệu PostgreSQL hai bảng (\dbSize), ứng dụng FastAPI + Jinja2 với REST API và Swagger, cấu hình triển khai Render, 6 test tự động và một quy trình đánh giá offline lặp lại được.
+
+Về chất lượng, kết quả đo được (Chương~\ref{ch:thucnghiem}) như sau. Cấu hình trong tài liệu hướng dẫn tốt hơn hẳn Random và Popularity (NDCG@10 \evNdcgAdjSWTen\ so với \evNdcgPopularityTen\ và \evNdcgRandomTen) và significance weighting giúp ích rõ rệt so với bản không dùng. Tuy nhiên cosine thô đạt NDCG@10 cao hơn (\evNdcgRawTen) vì hưởng lợi từ thiên lệch phổ biến, và tăng ngưỡng significance lên $20$--$50$ làm tăng độ chính xác nhưng giảm độ phủ. Do đó ``cấu hình mặc định'' là thoả hiệp giữa độ chính xác và độ đa dạng chứ không phải điểm tối ưu; lựa chọn phụ thuộc mục tiêu sản phẩm.
+
+\subsection{Hạn chế}
+\begin{itemize}
+    \item Chỉ là gợi ý ``phim tương tự'', không cá nhân hóa theo hồ sơ người dùng.
+    \item Không dùng nội dung (thể loại, mô tả) nên trường hợp như Titanic cho gợi ý kém nhất quán về nội dung.
+    \item Phim có dưới $10$ đánh giá không có gợi ý (cold-start).
+    \item Đánh giá trên tập nhỏ, một lần chia, chưa có khoảng tin cậy.
+    \item Tìm kiếm \code{LIKE '\%q\%'} không dùng được chỉ mục; chấp nhận được với $\sim$10\,000 phim.
+\end{itemize}
+
+\subsection{Hướng phát triển}
+\begin{itemize}
+    \item Kết hợp độ tương đồng thể loại/nội dung (lai) để cải thiện các phim ít dữ liệu như Titanic.
+    \item Thử các cấu hình co giãn (shrinkage) và công thức adjusted cosine gốc của Sarwar (\ref{eq:adj-sarwar}) để so với công thức dùng ở đây (\ref{eq:adj-pdf}).
+    \item Thêm khoảng tin cậy (bootstrap theo người dùng) và nhiều lần chia để kết luận có ý nghĩa thống kê.
+    \item Dùng chỉ mục trigram (\code{pg\_trgm}) cho tìm kiếm khi danh mục lớn hơn.
+    \item Chuyển sang bản MovieLens lớn hơn, khi đó cần chỉ mục xấp xỉ (FAISS, pgvector) và cân nhắc worker nền.
+\end{itemize}
