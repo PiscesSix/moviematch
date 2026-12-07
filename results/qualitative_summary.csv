@@ -1,0 +1,11 @@
+source_id,source,rating_count,n_recs,mean_genre_jaccard,median_common_raters,min_common_raters,same_series_in_top10,min_rating_count_in_top10
+1,Toy Story (1995),215,10,0.5508,82.5000,39,2,55
+2571,"Matrix, The (1999)",278,10,0.3717,155.0000,76,0,86
+296,Pulp Fiction (1994),307,10,0.4717,123.5000,86,0,102
+356,Forrest Gump (1994),329,10,0.3067,137.0000,95,0,111
+364,"Lion King, The (1994)",172,10,0.2873,67.0000,11,0,18
+260,Star Wars: Episode IV - A New Hope (1977),251,10,0.5067,130.0000,98,2,129
+593,"Silence of the Lambs, The (1991)",279,10,0.2400,142.5000,50,0,72
+1721,Titanic (1997),140,10,0.0900,12.5000,9,0,10
+318,"Shawshank Redemption, The (1994)",317,10,0.5283,164.0000,94,0,111
+1214,Alien (1979),146,10,0.1833,58.0000,20,0,27

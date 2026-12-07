@@ -1,0 +1,101 @@
+source_id,source,rank,similar_id,title,genres,similarity,common_raters,avg_rating,rating_count
+1,Toy Story (1995),1,3114,Toy Story 2 (1999),Adventure|Animation|Children|Comedy|Fantasy,0.372693,81,3.8608,97
+1,Toy Story (1995),2,588,Aladdin (1992),Adventure|Animation|Children|Comedy|Musical,0.29832,107,3.7924,183
+1,Toy Story (1995),3,78499,Toy Story 3 (2010),Adventure|Animation|Children|Comedy|Fantasy|IMAX,0.294799,44,4.1091,55
+1,Toy Story (1995),4,1148,Wallace & Gromit: The Wrong Trousers (1993),Animation|Children|Comedy|Crime,0.27974,40,4.0357,56
+1,Toy Story (1995),5,8961,"Incredibles, The (2004)",Action|Adventure|Animation|Children|Comedy,0.246418,77,3.836,125
+1,Toy Story (1995),6,6377,Finding Nemo (2003),Adventure|Animation|Children|Comedy,0.237623,87,3.961,141
+1,Toy Story (1995),7,1270,Back to the Future (1985),Adventure|Comedy|Sci-Fi,0.236383,106,4.038,171
+1,Toy Story (1995),8,3671,Blazing Saddles (1974),Comedy|Western,0.233213,39,3.9355,62
+1,Toy Story (1995),9,34,Babe (1995),Children|Drama,0.211247,84,3.6523,128
+1,Toy Story (1995),10,364,"Lion King, The (1994)",Adventure|Animation|Children|Drama|Musical|IMAX,0.210717,107,3.9419,172
+2571,"Matrix, The (1999)",1,2959,Fight Club (1999),Action|Crime|Drama|Thriller,0.366913,180,4.2729,218
+2571,"Matrix, The (1999)",2,1196,Star Wars: Episode V - The Empire Strikes Back (1980),Action|Adventure|Sci-Fi,0.355707,173,4.2156,211
+2571,"Matrix, The (1999)",3,2028,Saving Private Ryan (1998),Action|Drama|War,0.340123,156,4.1463,188
+2571,"Matrix, The (1999)",4,1036,Die Hard (1988),Action|Crime|Thriller,0.311653,118,3.8621,145
+2571,"Matrix, The (1999)",5,1089,Reservoir Dogs (1992),Crime|Mystery|Thriller,0.311616,112,4.2023,131
+2571,"Matrix, The (1999)",6,1653,Gattaca (1997),Drama|Sci-Fi|Thriller,0.311435,76,3.9535,86
+2571,"Matrix, The (1999)",7,260,Star Wars: Episode IV - A New Hope (1977),Action|Adventure|Sci-Fi,0.300631,183,4.2311,251
+2571,"Matrix, The (1999)",8,1210,Star Wars: Episode VI - Return of the Jedi (1983),Action|Adventure|Sci-Fi,0.297128,154,4.1378,196
+2571,"Matrix, The (1999)",9,296,Pulp Fiction (1994),Comedy|Crime|Drama|Thriller,0.288554,178,4.1971,307
+2571,"Matrix, The (1999)",10,4226,Memento (2000),Mystery|Thriller,0.286788,125,4.1226,159
+296,Pulp Fiction (1994),1,50,"Usual Suspects, The (1995)",Crime|Mystery|Thriller,0.440518,162,4.2377,204
+296,Pulp Fiction (1994),2,2959,Fight Club (1999),Action|Crime|Drama|Thriller,0.436637,158,4.2729,218
+296,Pulp Fiction (1994),3,1089,Reservoir Dogs (1992),Crime|Mystery|Thriller,0.382325,115,4.2023,131
+296,Pulp Fiction (1994),4,593,"Silence of the Lambs, The (1991)",Crime|Horror|Thriller,0.371337,207,4.1613,279
+296,Pulp Fiction (1994),5,858,"Godfather, The (1972)",Crime|Drama,0.370353,132,4.2891,192
+296,Pulp Fiction (1994),6,1213,Goodfellas (1990),Crime|Drama,0.351004,113,4.25,126
+296,Pulp Fiction (1994),7,318,"Shawshank Redemption, The (1994)",Crime|Drama,0.340096,222,4.429,317
+296,Pulp Fiction (1994),8,2329,American History X (1998),Crime|Drama,0.330308,108,4.2171,129
+296,Pulp Fiction (1994),9,778,Trainspotting (1996),Comedy|Crime|Drama,0.324127,92,4.0392,102
+296,Pulp Fiction (1994),10,1208,Apocalypse Now (1979),Action|Drama|War,0.323864,86,4.2196,107
+356,Forrest Gump (1994),1,318,"Shawshank Redemption, The (1994)",Crime|Drama,0.429984,231,4.429,317
+356,Forrest Gump (1994),2,1704,Good Will Hunting (1997),Drama|Romance,0.322667,114,4.078,141
+356,Forrest Gump (1994),3,110,Braveheart (1995),Action|Drama|War,0.319862,183,4.0316,237
+356,Forrest Gump (1994),4,2329,American History X (1998),Crime|Drama,0.300636,95,4.2171,129
+356,Forrest Gump (1994),5,3147,"Green Mile, The (1999)",Crime|Drama,0.288693,95,4.1486,111
+356,Forrest Gump (1994),6,527,Schindler's List (1993),Drama|War,0.275359,164,4.225,220
+356,Forrest Gump (1994),7,4995,"Beautiful Mind, A (2001)",Drama|Romance,0.269669,97,4.0,123
+356,Forrest Gump (1994),8,593,"Silence of the Lambs, The (1991)",Crime|Horror|Thriller,0.255182,199,4.1613,279
+356,Forrest Gump (1994),9,1270,Back to the Future (1985),Adventure|Comedy|Sci-Fi,0.252563,136,4.038,171
+356,Forrest Gump (1994),10,2028,Saving Private Ryan (1998),Action|Drama|War,0.246737,138,4.1463,188
+364,"Lion King, The (1994)",1,588,Aladdin (1992),Adventure|Animation|Children|Comedy|Musical,0.337867,127,3.7924,183
+364,"Lion King, The (1994)",2,595,Beauty and the Beast (1991),Animation|Children|Fantasy|Musical|Romance|IMAX,0.266039,112,3.7705,146
+364,"Lion King, The (1994)",3,4995,"Beautiful Mind, A (2001)",Drama|Romance,0.260815,60,4.0,123
+364,"Lion King, The (1994)",4,5991,Chicago (2002),Comedy|Crime|Drama|Musical,0.237966,32,3.7245,49
+364,"Lion King, The (1994)",5,356,Forrest Gump (1994),Comedy|Drama|Romance|War,0.236333,144,4.1641,329
+364,"Lion King, The (1994)",6,4306,Shrek (2001),Adventure|Animation|Children|Comedy|Fantasy|Romance,0.227086,81,3.8676,170
+364,"Lion King, The (1994)",7,899,Singin' in the Rain (1952),Comedy|Musical|Romance,0.226756,24,4.0745,47
+364,"Lion King, The (1994)",8,90866,Hugo (2011),Children|Drama|Mystery,0.226629,11,3.75,18
+364,"Lion King, The (1994)",9,6377,Finding Nemo (2003),Adventure|Animation|Children|Comedy,0.22074,74,3.961,141
+364,"Lion King, The (1994)",10,6942,Love Actually (2003),Comedy|Drama|Romance,0.219719,32,3.7881,59
+260,Star Wars: Episode IV - A New Hope (1977),1,1196,Star Wars: Episode V - The Empire Strikes Back (1980),Action|Adventure|Sci-Fi,0.679013,190,4.2156,211
+260,Star Wars: Episode IV - A New Hope (1977),2,1210,Star Wars: Episode VI - Return of the Jedi (1983),Action|Adventure|Sci-Fi,0.625738,175,4.1378,196
+260,Star Wars: Episode IV - A New Hope (1977),3,1198,Raiders of the Lost Ark (Indiana Jones and the Raiders of the Lost Ark) (1981),Action|Adventure,0.419459,159,4.2075,200
+260,Star Wars: Episode IV - A New Hope (1977),4,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,0.372663,121,4.0464,140
+260,Star Wars: Episode IV - A New Hope (1977),5,858,"Godfather, The (1972)",Crime|Drama,0.367782,132,4.2891,192
+260,Star Wars: Episode IV - A New Hope (1977),6,1197,"Princess Bride, The (1987)",Action|Adventure|Comedy|Fantasy|Romance,0.361794,107,4.2324,142
+260,Star Wars: Episode IV - A New Hope (1977),7,1270,Back to the Future (1985),Adventure|Comedy|Sci-Fi,0.3579,128,4.038,171
+260,Star Wars: Episode IV - A New Hope (1977),8,1221,"Godfather: Part II, The (1974)",Crime|Drama,0.31869,98,4.2597,129
+260,Star Wars: Episode IV - A New Hope (1977),9,7153,"Lord of the Rings: The Return of the King, The (2003)",Action|Adventure|Drama|Fantasy,0.31358,126,4.1189,185
+260,Star Wars: Episode IV - A New Hope (1977),10,2571,"Matrix, The (1999)",Action|Sci-Fi|Thriller,0.300631,183,4.1924,278
+593,"Silence of the Lambs, The (1991)",1,296,Pulp Fiction (1994),Comedy|Crime|Drama|Thriller,0.371337,207,4.1971,307
+593,"Silence of the Lambs, The (1991)",2,50,"Usual Suspects, The (1995)",Crime|Mystery|Thriller,0.335638,137,4.2377,204
+593,"Silence of the Lambs, The (1991)",3,858,"Godfather, The (1972)",Crime|Drama,0.300921,127,4.2891,192
+593,"Silence of the Lambs, The (1991)",4,47,Seven (a.k.a. Se7en) (1995),Mystery|Thriller,0.289705,150,3.9754,203
+593,"Silence of the Lambs, The (1991)",5,318,"Shawshank Redemption, The (1994)",Crime|Drama,0.288575,199,4.429,317
+593,"Silence of the Lambs, The (1991)",6,4226,Memento (2000),Mystery|Thriller,0.284873,101,4.1226,159
+593,"Silence of the Lambs, The (1991)",7,527,Schindler's List (1993),Drama|War,0.269041,148,4.225,220
+593,"Silence of the Lambs, The (1991)",8,1089,Reservoir Dogs (1992),Crime|Mystery|Thriller,0.256405,96,4.2023,131
+593,"Silence of the Lambs, The (1991)",9,356,Forrest Gump (1994),Comedy|Drama|Romance|War,0.255182,199,4.1641,329
+593,"Silence of the Lambs, The (1991)",10,1201,"Good, the Bad and the Ugly, The (Buono, il brutto, il cattivo, Il) (1966)",Action|Adventure|Western,0.245404,50,4.1458,72
+1721,Titanic (1997),1,1562,Batman & Robin (1997),Action|Adventure|Fantasy|Thriller,0.255296,27,2.2143,42
+1721,Titanic (1997),2,47044,Miami Vice (2006),Action|Crime|Drama|Thriller,0.253867,9,2.75,10
+1721,Titanic (1997),3,1702,Flubber (1997),Children|Comedy|Fantasy,0.220962,10,3.0,16
+1721,Titanic (1997),4,34048,War of the Worlds (2005),Action|Adventure|Sci-Fi|Thriller,0.216164,33,3.15,50
+1721,Titanic (1997),5,3623,Mission: Impossible II (2000),Action|Adventure|Thriller,0.209666,42,2.7143,77
+1721,Titanic (1997),6,6482,Dumb and Dumberer: When Harry Met Lloyd (2003),Comedy,0.204885,10,1.9545,11
+1721,Titanic (1997),7,4247,Joe Dirt (2001),Adventure|Comedy|Mystery|Romance,0.202243,15,2.381,21
+1721,Titanic (1997),8,1769,"Replacement Killers, The (1998)",Action|Crime|Thriller,0.198307,10,2.9286,14
+1721,Titanic (1997),9,5267,"Rookie, The (2002)",Drama,0.198106,10,3.2917,12
+1721,Titanic (1997),10,1831,Lost in Space (1998),Action|Adventure|Sci-Fi,0.197572,15,2.4483,29
+318,"Shawshank Redemption, The (1994)",1,356,Forrest Gump (1994),Comedy|Drama|Romance|War,0.429984,231,4.1641,329
+318,"Shawshank Redemption, The (1994)",2,50,"Usual Suspects, The (1995)",Crime|Mystery|Thriller,0.402967,163,4.2377,204
+318,"Shawshank Redemption, The (1994)",3,527,Schindler's List (1993),Drama|War,0.379052,165,4.225,220
+318,"Shawshank Redemption, The (1994)",4,296,Pulp Fiction (1994),Comedy|Crime|Drama|Thriller,0.340096,222,4.1971,307
+318,"Shawshank Redemption, The (1994)",5,2959,Fight Club (1999),Action|Crime|Drama|Thriller,0.329438,162,4.2729,218
+318,"Shawshank Redemption, The (1994)",6,2329,American History X (1998),Crime|Drama,0.321591,101,4.2171,129
+318,"Shawshank Redemption, The (1994)",7,110,Braveheart (1995),Action|Drama|War,0.299643,167,4.0316,237
+318,"Shawshank Redemption, The (1994)",8,3147,"Green Mile, The (1999)",Crime|Drama,0.294479,94,4.1486,111
+318,"Shawshank Redemption, The (1994)",9,858,"Godfather, The (1972)",Crime|Drama,0.291081,135,4.2891,192
+318,"Shawshank Redemption, The (1994)",10,593,"Silence of the Lambs, The (1991)",Crime|Horror|Thriller,0.288575,199,4.1613,279
+1214,Alien (1979),1,1200,Aliens (1986),Action|Adventure|Horror|Sci-Fi,0.562793,104,3.9643,126
+1214,Alien (1979),2,541,Blade Runner (1982),Action|Sci-Fi|Thriller,0.345439,83,4.1008,124
+1214,Alien (1979),3,741,Ghost in the Shell (Kôkaku kidôtai) (1995),Animation|Sci-Fi,0.344106,20,4.1481,27
+1214,Alien (1979),4,750,Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb (1964),Comedy|War,0.335982,54,4.268,97
+1214,Alien (1979),5,1089,Reservoir Dogs (1992),Crime|Mystery|Thriller,0.308965,84,4.2023,131
+1214,Alien (1979),6,1208,Apocalypse Now (1979),Action|Drama|War,0.289977,63,4.2196,107
+1214,Alien (1979),7,1222,Full Metal Jacket (1987),Drama|War,0.268746,59,4.098,102
+1214,Alien (1979),8,2288,"Thing, The (1982)",Action|Horror|Sci-Fi|Thriller,0.267505,38,3.9333,45
+1214,Alien (1979),9,1732,"Big Lebowski, The (1998)",Comedy|Crime,0.26117,57,3.9245,106
+1214,Alien (1979),10,1921,Pi (1998),Drama|Sci-Fi|Thriller,0.259533,32,3.8511,47

@@ -1,0 +1,21 @@
+{
+  "database_size": "13 MB",
+  "postgres_version": "PostgreSQL 18.6 on x86_64-pc-linux-gnu",
+  "tables": [
+    {
+      "table": "movie_similarities",
+      "size": "4040 kB",
+      "bytes": 4136960
+    },
+    {
+      "table": "movies",
+      "size": "1680 kB",
+      "bytes": 1720320
+    }
+  ],
+  "row_counts": {
+    "movies": 9742,
+    "movie_similarities": 45324
+  },
+  "movies_with_recommendation": 2269
+}
