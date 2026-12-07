@@ -1,0 +1,26 @@
+{
+  "seed": 42,
+  "ks": [
+    5,
+    10,
+    20
+  ],
+  "min_user_ratings": 20,
+  "test_fraction": 0.2,
+  "relevance_threshold": 4.0,
+  "train_ratings": 80896,
+  "test_ratings": 19940,
+  "catalog_items": 1859,
+  "users": 610,
+  "eval_users": 576,
+  "relevant_items_total": 6495,
+  "scoring": "sum_{i in liked(u)} sim(i,j)*(r_ui - mean_u), chi giu diem > 0, loai phim da xem",
+  "defaults": {
+    "MIN_RATINGS_PER_MOVIE": 10,
+    "MIN_COMMON_RATERS": 3,
+    "SIGNIFICANCE_THRESHOLD": 10,
+    "CANDIDATE_K": 60,
+    "FINAL_K": 20
+  },
+  "runtime_s": 9.3
+}

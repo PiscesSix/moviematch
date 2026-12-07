@@ -1,0 +1,27 @@
+{
+  "movies_source": 9742,
+  "movies_after_filter": 2269,
+  "movies_with_ratings": 9724,
+  "users": 610,
+  "ratings": 100836,
+  "matrix_rows": 2269,
+  "matrix_cols": 610,
+  "matrix_nnz": 81116,
+  "matrix_density": 0.05860601550477209,
+  "similarity_rows": 45324,
+  "movies_with_recommendation": 2269,
+  "params": {
+    "MIN_RATINGS_PER_MOVIE": 10,
+    "MIN_COMMON_RATERS": 3,
+    "SIGNIFICANCE_THRESHOLD": 10,
+    "CANDIDATE_K": 60,
+    "FINAL_K": 20
+  },
+  "timings_s": {
+    "doc_du_lieu_s": 0.042,
+    "bang_phim_s": 0.008,
+    "ma_tran_thua_s": 0.011,
+    "tinh_tuong_dong_s": 0.714,
+    "ghi_csv_s": 0.116
+  }
+}
