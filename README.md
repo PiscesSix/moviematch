@@ -32,3 +32,11 @@ cosine, FastAPI va PostgreSQL.
 Render Blueprint su dung `render.yaml`. Pipeline training chay offline;
 Render runtime chi cai `requirements.txt`. Sau khi Blueprint tao DB, chay
 `DATABASE_URL='<External Database URL>' python scripts/load_to_postgres.py`.
+
+## Nạp dữ liệu lần đầu trên Render
+Dịch vụ tự nạp `seed/*.csv.gz` (đầu ra của pipeline offline) vào PostgreSQL khi bảng `movies` còn trống (`app/bootstrap.py`),
+nên không cần dán mật khẩu DB. Tắt bằng `AUTO_SEED=0`.
+
+## Nguồn dữ liệu
+MovieLens Latest Small, © GroupLens Research, Đại học Minnesota. F. M. Harper & J. A. Konstan, *The MovieLens Datasets: History and Context*,
+ACM TiiS 5(4), 2015. Các tệp trong `seed/` là dữ liệu đã tổng hợp từ bộ này (tên phim, thể loại, điểm TB, độ tương đồng), dùng cho mục đích học tập.
