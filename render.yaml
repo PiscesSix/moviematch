@@ -16,6 +16,7 @@ services:
 
 databases:
   - name: moviematch-db
-    plan: free
+    # Workspace Pro: only one free Postgres is allowed per workspace (taken by another project), so this one is paid.
+    plan: basic-256mb
     databaseName: moviematch
     user: moviematch
