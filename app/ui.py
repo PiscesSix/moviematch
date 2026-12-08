@@ -50,8 +50,8 @@ def decorate(row) -> dict:
 
 
 def browse(db: Session, *, genre: str | None = None, q: str = "", sort: str = "popular",
-           page: int = 1, size: int = PAGE_SIZE) -> tuple[list[dict], int]:
-    params = {"min_ratings": MIN_RATINGS, "limit": size, "offset": (max(page, 1) - 1) * size}
+           page: int = 1, size: int = PAGE_SIZE, min_ratings: int = MIN_RATINGS) -> tuple[list[dict], int]:
+    params = {"min_ratings": min_ratings, "limit": size, "offset": (max(page, 1) - 1) * size}
     if genre:
         params["genre_pattern"] = f"%|{genre}|%"
     if q:
@@ -80,8 +80,7 @@ def genres(db: Session) -> list[dict]:
 def home_sections(db: Session) -> dict:
     def build():
         popular, _ = browse(db, sort="popular", size=14)
-        top, _ = browse(db, sort="rating", size=14)
-        top = [m for m in top if m["rating_count"] >= 50][:14]
+        top, _ = browse(db, sort="rating", size=14, min_ratings=50)
         newest, _ = browse(db, sort="newest", size=14)
         rows = {}
         for g in ("Action", "Comedy", "Animation", "Sci-Fi", "Drama", "Romance", "Thriller"):
