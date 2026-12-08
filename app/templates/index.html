@@ -1,32 +1,38 @@
 {% extends "base.html" %}
-{% block title %}Tim phim - MovieMatch{% endblock %}
+{% from "_macros.html" import poster, row %}
+{% block title %}MovieMatch - Goi y phim{% endblock %}
 {% block content %}
-<section class="hero">
-  <p class="eyebrow">MOVIELENS RECOMMENDER</p>
-  <h1>Tim mot bo phim ban thich</h1>
-  <p>Chon mot phim de xem cac phim co mau danh gia tuong tu.</p>
-  <form class="search" method="get" action="/">
-    <input name="q" value="{{ query }}" placeholder="Vi du: Toy Story" required>
-    <button type="submit">Tim phim</button>
-  </form>
+{% set h = s.hero[0] %}
+<section class="hero" style="{{ h.style }}">
+  <div class="hero-in">
+    <p class="eyebrow">NOI BAT</p>
+    <h1>{{ h.name }}</h1>
+    <p class="chips">
+      <span class="chip rate">&#9733; {{ "%.1f" | format(h.average_rating) }}</span>
+      {% if h.year %}<span class="chip">{{ h.year }}</span>{% endif %}
+      <span class="chip">{{ h.rating_count }} luot danh gia</span>
+      {% for g in h.genre_list[:3] %}<a class="chip" href="/browse?genre={{ g }}">{{ g }}</a>{% endfor %}
+    </p>
+    <p class="lead">Chon mot phim de xem nhung phim co mau danh gia tuong tu, tinh tu hang tram nghin luot danh gia that cua cong dong MovieLens.</p>
+    <div class="actions">
+      <a class="btn primary" href="/recommendations/{{ h.movie_id }}">&#9654; Xem phim tuong tu</a>
+      <button class="btn wl wide" data-movie="{{ h.movie_id }}">+ Xem sau</button>
+    </div>
+  </div>
+  <div class="hero-side">
+    {% for m in s.hero[1:5] %}<a href="/recommendations/{{ m.movie_id }}" class="mini" style="{{ m.style }}"><strong>{{ m.name }}</strong><span>&#9733; {{ "%.1f" | format(m.average_rating) }}</span></a>{% endfor %}
+  </div>
 </section>
 
-{% if query %}
-<section>
-  <h2>Ket qua cho &ldquo;{{ query }}&rdquo;</h2>
-  {% if movies %}
-  <div class="grid">
-    {% for movie in movies %}
-    <a class="card" href="/recommendations/{{ movie.movie_id }}">
-      <h3>{{ movie.title }}</h3>
-      <p>{{ movie.genres | replace('|', ' / ') }}</p>
-      <small>{{ "%.2f" | format(movie.average_rating) }}/5 / {{ movie.rating_count }} luot</small>
-    </a>
-    {% endfor %}
-  </div>
-  {% else %}
-  <p>Khong tim thay phim phu hop.</p>
-  {% endif %}
-</section>
-{% endif %}
+<nav class="genre-bar" aria-label="The loai">
+  {% for g in genres[:14] %}<a href="/browse?genre={{ g.genre }}">{{ g.genre }}</a>{% endfor %}
+  <a href="/browse" class="all">Tat ca &rsaquo;</a>
+</nav>
+
+<div class="container">
+  {{ row("Pho bien nhat", s.popular, "/browse?sort=popular") }}
+  {{ row("Diem danh gia cao", s.top, "/browse?sort=rating") }}
+  {{ row("Phim moi", s.newest, "/browse?sort=newest") }}
+  {% for g, movies in s.genre_rows.items() %}{{ row(g, movies, "/browse?genre=" ~ g) }}{% endfor %}
+</div>
 {% endblock %}
