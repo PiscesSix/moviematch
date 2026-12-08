@@ -6,6 +6,7 @@
   <p class="eyebrow">PHIM DA CHON</p>
   <h1>{{ movie.title }}</h1>
   <p>{{ movie.genres | replace('|', ' / ') }}</p>
+  <button class="wl wide" data-movie="{{ movie.movie_id }}">+ Xem sau</button>
 </section>
 
 <h2>Phim tuong tu</h2>
@@ -14,6 +15,7 @@
   {% for item in recommendations %}
   <article class="card">
     <span class="rank">#{{ item.rank }}</span>
+    <button class="wl" data-movie="{{ item.movie_id }}" title="Them vao danh sach xem sau" aria-label="Xem sau">+</button>
     <h3>{{ item.title }}</h3>
     <p>{{ item.genres | replace('|', ' / ') }}</p>
     <small>

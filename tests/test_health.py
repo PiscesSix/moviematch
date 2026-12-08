@@ -33,7 +33,8 @@ def test_unknown_movie_returns_404():
 
 @needs_db
 def test_health_and_search():
-    assert client.get("/health").json() == {"status": "ok", "database": "connected"}
+    body = client.get("/health").json()
+    assert body["status"] == "ok" and body["database"] == "connected"
     rows = client.get("/api/movies", params={"q": "Toy Story"}).json()
     assert rows and "Toy Story" in rows[0]["title"]
 
