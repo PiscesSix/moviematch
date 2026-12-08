@@ -1,26 +1,24 @@
 \section{Triển khai và vận hành}\label{ch:trienkhai}
 
 \subsection{Chạy cục bộ}
-Quy trình đầy đủ (các lệnh nằm trong \code{README.md}): tải MovieLens vào \code{data/}; chạy \code{build\_recommendations.py}; đặt \code{DATABASE\_URL}; chạy \code{load\_to\_postgres.py}; khởi động \code{uvicorn app.main:app}. Hình~\ref{fig:shots} là ảnh chụp thật của bản chạy cục bộ (Playwright + Chromium, \code{scripts/screenshots.py}).
+Quy trình đầy đủ (các lệnh nằm trong \code{README.md}): tải MovieLens vào \code{data/}; chạy \code{build\_recommendations.py}; đặt \code{DATABASE\_URL}; chạy \code{load\_to\_postgres.py}; khởi động \code{uvicorn app.main:app}. Hình~\ref{fig:shots} là ảnh chụp thật của bản đã triển khai (Playwright + Chromium).
 
 \begin{figure}[H]
 \centering
-\begin{subfigure}{0.48\textwidth}\includegraphics[width=\textwidth]{screenshots/01_home.png}\caption{Trang chủ.}\end{subfigure}\hfill
-\begin{subfigure}{0.48\textwidth}\includegraphics[width=\textwidth]{screenshots/02_search.png}\caption{Kết quả tìm kiếm.}\end{subfigure}\\[4pt]
-\begin{subfigure}{0.48\textwidth}\includegraphics[width=\textwidth]{screenshots/03_recommendations.png}\caption{Gợi ý cho Toy Story.}\end{subfigure}\hfill
-\begin{subfigure}{0.48\textwidth}\includegraphics[width=\textwidth]{screenshots/04_docs.png}\caption{Swagger UI (\code{/docs}).}\end{subfigure}
-\caption{Giao diện MovieMatch chạy cục bộ.}\label{fig:shots}
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\textwidth]{screenshots/prod_da4_home.png}\caption{Trang chủ.}\end{subfigure}\hfill
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\textwidth]{screenshots/prod_da4_browse.png}\caption{Duyệt theo thể loại.}\end{subfigure}\\[4pt]
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\textwidth]{screenshots/prod_da4_detail.png}\caption{Phim tương tự cho Toy Story.}\end{subfigure}\hfill
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\textwidth]{screenshots/prod_da4_mobile.png}\caption{Giao diện điện thoại.}\end{subfigure}
+\caption{Giao diện MovieMatch trên Render.}\label{fig:shots}
 \end{figure}
 
 \subsection{Cấu hình Render}
 \code{render.yaml} (Blueprint) khai báo một Web Service Python (\code{moviematch-api}, gói free) và một PostgreSQL (\code{moviematch-db}, gói free); \code{DATABASE\_URL} được lấy từ thuộc tính \code{connectionString} của cơ sở dữ liệu. Lệnh build là \code{pip install -r requirements.txt}, lệnh start là \code{uvicorn app.main:app --host 0.0.0.0 --port \$PORT}, health check tại \code{/health}. Dữ liệu \emph{không} nằm trong repo: sau khi Blueprint tạo cơ sở dữ liệu, ta nạp bằng \code{load\_to\_postgres.py} với \emph{External Database URL} (bí mật, không commit).
 
 \subsection{Kết quả triển khai}
-Địa chỉ ứng dụng: \deployurl. Mã nguồn: \url{\repourl}.
+Ứng dụng chạy tại \deployurl; mã nguồn \url{\repourl}. Dịch vụ web (gói Free) và PostgreSQL (gói Basic, 15~GB) nằm cùng vùng Oregon, nối bằng chuỗi kết nối nội bộ. Do workspace Render đã có một PostgreSQL miễn phí (của đồ án khác) mà mỗi workspace chỉ được một cơ sở dữ liệu miễn phí, chúng tôi dùng gói Basic cho cơ sở dữ liệu này. Dữ liệu gợi ý (\code{seed/*.csv.gz}, đầu ra của pipeline ngoại tuyến, khoảng 0{,}6~MB) được ứng dụng tự nạp bằng \code{COPY} khi khởi động nếu bảng \code{movies} còn trống (\code{app/bootstrap.py}); nhờ vậy không cần chép mật khẩu cơ sở dữ liệu ra ngoài Render.
 
-\todo{Điền kết quả triển khai thật (URL, ảnh chụp bản production, thời gian cold start) sau khi hoàn tất bước nạp DB trên Render}
-
-\paragraph{Giới hạn gói Free cần lưu ý.} Web Service tự ngủ sau 15 phút không có truy cập nên lần gọi đầu có thể mất vài chục giây để khởi động lại. Mỗi workspace chỉ được một PostgreSQL miễn phí tại một thời điểm, và cơ sở dữ liệu miễn phí hết hạn sau 30 ngày (có thể nạp lại từ hai tệp CSV trong vài giây). Chúng tôi gặp đúng giới hạn thứ nhất: tài khoản Render dùng cho đồ án trước đã dùng suất Postgres miễn phí, nên không thể tạo thêm cơ sở dữ liệu cho MovieMatch trong cùng tài khoản.
+\paragraph{Giới hạn gói Free cần lưu ý.} Web Service tự ngủ sau 15 phút không có truy cập nên lần gọi đầu có thể mất vài chục giây để khởi động lại. Truy vấn gợi ý trên bản triển khai trả về 20 phim trong khoảng \emph{0{,}8 giây} tính cả độ trễ mạng từ máy đo (một lần đo, \code{scripts/smoke\_prod.py} của kho \code{portfolio-hub}); con số này chỉ có tính tham khảo vì chưa đo lặp lại.
 
 \subsection{Bảo mật và vận hành}
 \begin{itemize}
