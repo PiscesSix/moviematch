@@ -9,13 +9,14 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app import watchlist
+from app import bootstrap, watchlist
 from app.queries import GET_MOVIE, GET_SIMILAR_MOVIES, SEARCH_MOVIES
 
 BASE_DIR = Path(__file__).resolve().parent
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    print(f"[bootstrap] {bootstrap.seed_if_empty()}")
     watchlist.ensure_schema()
     yield
 

@@ -21,6 +21,16 @@ services:
       - key: PYTHONUNBUFFERED
         value: "1"
 
+# Nhom bien moi truong dung chung: cho phep dich vu xac thuc (repo khac) dung cung Postgres,
+# nhung o SCHEMA rieng, ma khong phai dan mat khau thu cong.
+envVarGroups:
+  - name: moviematch-db-shared
+    envVars:
+      - key: SHARED_DATABASE_URL
+        fromDatabase:
+          name: moviematch-db
+          property: connectionString
+
 databases:
   - name: moviematch-db
     # Workspace Pro: only one free Postgres is allowed per workspace (taken by another project), so this one is paid.
