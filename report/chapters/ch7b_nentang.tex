@@ -1,0 +1,66 @@
+\section{Nền tảng trung tâm và đăng nhập tập trung}\label{ch:nentang}
+
+Yêu cầu bổ sung của bài tập là xây một web trung tâm giới thiệu bốn dự án (DA1--DA4) kèm liên kết tới từng ứng dụng, các API học máy mô-đun hóa (huấn luyện, triển khai, bảo trì độc lập), cơ sở dữ liệu độc lập, và (điểm cộng) một hệ thống xác thực tập trung. Mã nguồn nằm ở kho riêng \url{https://github.com/PiscesSix/portfolio-hub}. DA4 \emph{không} phải mô hình thời gian thực: đây là pipeline ngoại tuyến, trong bốn dự án chỉ DA3 có luồng thời gian thực.
+
+\subsection{Kiến trúc}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=6mm and 8mm,
+    box/.style={draw,rounded corners=2pt,align=center,minimum height=9mm,minimum width=30mm,fill=white,font=\small},
+    core/.style={box,fill=accent!12},
+    arr/.style={-{Stealth[length=2.4mm]},thick}]
+  \node[core] (portal) {Portal\\(\hubportalurl)};
+  \node[core,right=22mm of portal] (auth) {Hub Auth\\RS256 + JWKS};
+  \node[box,right=14mm of auth] (authdb) {schema \texttt{hub\_auth}\\users, signing\_keys};
+  \node[box,below=18mm of portal] (da1) {DA1 Iris SVM\\Render + VPS};
+  \node[box,right=of da1] (da2) {DA2 Ung thư vú\\Render};
+  \node[box,right=of da2] (da3) {DA3 PM2.5 realtime\\Render};
+  \node[box,right=of da3] (da4) {DA4 MovieMatch\\Render};
+  \node[box,below=10mm of da1,minimum width=26mm] (d1) {CSDL DA1};
+  \node[box,below=10mm of da2,minimum width=26mm] (d2) {CSDL DA2};
+  \node[box,below=10mm of da3,minimum width=26mm] (d3) {CSDL DA3};
+  \node[box,below=10mm of da4,minimum width=26mm] (d4) {CSDL DA4};
+  \draw[arr] (portal) -- node[above,font=\scriptsize]{login} (auth);
+  \draw[arr] (auth) -- (authdb);
+  \foreach \n in {da1,da2,da3,da4}{\draw[arr,dashed] (auth.south) to[out=-90,in=90] node[pos=0.6,font=\tiny,fill=white,inner sep=1pt]{JWKS} (\n.north);}
+  \foreach \a/\b in {da1/d1,da2/d2,da3/d3,da4/d4}{\draw[arr] (\a)--(\b);}
+  \draw[arr] (portal.south) -- (da1.north);
+\end{tikzpicture}}
+\caption{Nền tảng trung tâm: mỗi dự án có API và cơ sở dữ liệu riêng; Hub Auth chỉ công bố khóa công khai.}\label{fig:hub-arch}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Portal} (\hubportalurl): FastAPI + trang một trang (SPA) thuần JavaScript, gồm phần giới thiệu, danh mục bốn dự án đọc từ \code{projects.json}, sơ đồ kiến trúc và trang đăng nhập. Điểm cuối \code{/api/status} kiểm tra \code{/health} của cả bốn API \emph{song song}, giới hạn thời gian 9 giây và cache 25 giây để không tạo tải lên các dịch vụ miễn phí; dịch vụ đang khởi động hiển thị là ``đang khởi động'' thay vì lỗi.
+    \item \textbf{Hub Auth} (\hubauthurl): đăng ký, đăng nhập, cấp JWT \emph{RS256}, công bố khóa tại \code{/.well-known/jwks.json}. Mật khẩu băm bcrypt (cost 12); giới hạn 5 lần sai trong 5 phút theo (IP, tên); khóa riêng được sinh một lần và chỉ nằm trong cơ sở dữ liệu của chính dịch vụ này.
+    \item \textbf{Cơ sở dữ liệu độc lập}: Hub Auth dùng \emph{schema riêng} \code{hub\_auth} trên PostgreSQL Render của MovieMatch (cùng một máy chủ cơ sở dữ liệu nhưng không chung bảng; không có truy vấn chéo giữa schema). DA4 dùng bảng của nó, DA1/DA2 dùng SQLite hoặc PostgreSQL riêng, DA3 dùng PostgreSQL riêng. Chọn schema riêng thay vì máy chủ thứ hai nhằm giảm chi phí; đánh đổi là hai mô-đun chia chung tài nguyên và vòng đời của một máy chủ cơ sở dữ liệu.
+\end{itemize}
+
+\subsection{Luồng đăng nhập một lần}
+\begin{enumerate}
+    \item Người dùng bấm ``Đăng nhập'' trên một ứng dụng; ứng dụng chuyển tới \code{PORTAL/\#/dang-nhap?return=<URL ứng dụng>}.
+    \item Portal gọi \code{POST /login} của Hub Auth, nhận JWT, rồi chuyển về ứng dụng kèm \code{\#hub\_token=<JWT>}. Token nằm trong \emph{fragment} của URL nên không được gửi lên máy chủ và không vào nhật ký; ứng dụng đọc, lưu và xóa fragment khỏi URL. Portal chỉ chấp nhận \code{return} thuộc các origin đã đăng ký.
+    \item Ứng dụng gửi \code{Authorization: Bearer} và \emph{tự xác minh} chữ ký bằng JWKS (thư viện một tệp \code{hub\_auth\_client.py}, cache khóa 10 phút, tự làm mới khi gặp \code{kid} mới); không có bí mật dùng chung giữa các dịch vụ, nên một dự án bị lộ không làm lộ khả năng ký token.
+\end{enumerate}
+
+\paragraph{Tích hợp vào từng dự án.} Với DA1, DA2 và DA3 (vốn có tài khoản riêng dùng JWT HS256), hàm \code{decode\_token} nhận thêm token RS256 của Hub: lần đầu gặp một tài khoản Hub, dự án tạo tài khoản cục bộ tên \code{hub-<id>} với mật khẩu ngẫu nhiên không ai biết, nên các bảng lịch sử hiện có (khóa ngoại tới \code{users}) hoạt động không đổi. Tên cục bộ \emph{không} lấy từ tên người dùng Hub, và tiền tố \code{hub-} bị cấm đăng ký thủ công, để một người dùng Hub tự đặt tên \code{admin} không thể mạo danh quản trị trang SQL của dự án; có test riêng cho tình huống này. DA4 không có tài khoản cục bộ: nó chỉ lưu \code{user\_sub} trong bảng \code{watchlist} (danh sách xem sau), không có khóa ngoại tới \code{movies} để việc nạp lại dữ liệu gợi ý không xóa danh sách của người dùng.
+
+\subsection{Kiểm thử hệ thống}
+Mỗi dự án có test tự động cho phần tích hợp (token hợp lệ, hết hạn, sai issuer, bị sửa, tên \code{admin}, tiền tố bị cấm); Hub Auth có 3 test, DA4 có 14 test, DA3 có 48 test. Ngoài ra \code{scripts/smoke\_prod.py} chạy trên môi trường thật: tạo một tài khoản Hub, rồi kiểm tra bốn dự án chấp nhận token, từ chối token bị sửa và từ chối khi thiếu token, portal thấy cả bốn dự án ở trạng thái hoạt động, và thao tác thêm/đọc/xóa danh sách xem sau của DA4. Lần chạy cuối: \textbf{21/21 kiểm tra đạt}.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\textwidth]{screenshots/prod_hub_home.png}\caption{Giới thiệu.}\end{subfigure}\hfill
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\textwidth]{screenshots/prod_hub_projects.png}\caption{Dự án và trạng thái.}\end{subfigure}
+\caption{Portal trung tâm trên Render.}
+\end{figure}
+
+\subsection{Hạn chế}
+\begin{itemize}
+    \item Token 12 giờ, chưa có thu hồi (revocation) hay làm mới (refresh token); đăng xuất chỉ xóa token ở trình duyệt.
+    \item DA1 trên VPS (\code{iris.iamaris.vip}) là bản API rút gọn không có tài khoản nên chưa tích hợp đăng nhập chung; bản đầy đủ của DA1 chạy trên Render và đã tích hợp.
+    \item Giới hạn đăng nhập sai lưu trong bộ nhớ của một tiến trình (đủ cho một worker, mất khi khởi động lại).
+    \item Hub Auth và DA4 dùng chung một máy chủ PostgreSQL (khác schema); nếu cần cách ly hoàn toàn thì tách thành hai máy chủ.
+    \item Các dịch vụ gói Free ngủ khi không dùng nên lần đầu truy cập chậm; portal hiển thị trạng thái này thay vì báo lỗi.
+\end{itemize}
