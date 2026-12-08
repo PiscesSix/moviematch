@@ -9,10 +9,14 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/">MovieMatch</a>
+    <span class="spacer"></span>
+    <a class="docs-link" href="/watchlist">Xem sau</a>
     <a class="docs-link" href="/docs">API Docs</a>
+    <span id="who" class="who" data-portal="{{ portal_url }}"></span>
   </header>
   <main class="container">
     {% block content %}{% endblock %}
   </main>
+  <script src="{{ url_for('static', path='/hub.js') }}"></script>
 </body>
 </html>

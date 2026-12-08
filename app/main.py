@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
@@ -8,18 +9,28 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app import watchlist
 from app.queries import GET_MOVIE, GET_SIMILAR_MOVIES, SEARCH_MOVIES
 
 BASE_DIR = Path(__file__).resolve().parent
 
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    watchlist.ensure_schema()
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="MovieMatch",
     description="He thong goi y phim MovieLens theo item-item collaborative filtering.",
     version="1.0.0",
 )
 
+app.include_router(watchlist.router)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
+templates.env.globals["portal_url"] = watchlist.PORTAL_URL
 
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
@@ -102,7 +113,12 @@ def similar_movies_api(
     }
 
 
+@app.get("/watchlist", response_class=HTMLResponse, include_in_schema=False)
+def watchlist_page(request: Request):
+    return templates.TemplateResponse(request=request, name="watchlist.html", context={})
+
+
 @app.get("/health", include_in_schema=False)
 def health(db: Session = Depends(get_db)):
     db.execute(text("SELECT 1"))
-    return {"status": "ok", "database": "connected"}
+    return {"status": "ok", "database": "connected", "sso": watchlist.verifier.enabled}
