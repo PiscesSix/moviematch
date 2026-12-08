@@ -13,18 +13,18 @@ services:
           property: connectionString
       # Dang nhap chung: chi can khoa cong khai (JWKS) cua Hub Auth, khong co bi mat dung chung.
       - key: HUB_JWKS_URL
-        value: https://hoa-hub-auth.onrender.com/.well-known/jwks.json
+        value: https://psix-hub-auth.onrender.com/.well-known/jwks.json
       - key: HUB_ISSUER
-        value: https://hoa-hub-auth.onrender.com
+        value: https://psix-hub-auth.onrender.com
       - key: HUB_PORTAL_URL
-        value: https://hoa-hub-portal.onrender.com
+        value: https://psix-hub-portal.onrender.com
       - key: PYTHONUNBUFFERED
         value: "1"
 
   # Dich vu dung chung cua nen tang (repo rieng: portfolio-hub). Dinh nghia o day de dung chung Postgres
   # ma khong can dan mat khau: Hub Auth nhan connectionString qua fromDatabase va chi dung schema `hub_auth`.
   - type: web
-    name: hoa-hub-auth
+    name: psix-hub-auth
     repo: https://github.com/PiscesSix/portfolio-hub
     runtime: python
     plan: free
@@ -40,11 +40,11 @@ services:
           name: moviematch-db
           property: connectionString
       - key: AUTH_ISSUER
-        value: https://hoa-hub-auth.onrender.com
+        value: https://psix-hub-auth.onrender.com
       - key: CORS_ORIGINS
-        value: https://hoa-hub-portal.onrender.com
+        value: https://psix-hub-portal.onrender.com
   - type: web
-    name: hoa-hub-portal
+    name: psix-hub-portal
     repo: https://github.com/PiscesSix/portfolio-hub
     runtime: python
     plan: free
@@ -56,7 +56,7 @@ services:
       - key: PYTHON_VERSION
         value: 3.12.8
       - key: HUB_AUTH_URL
-        value: https://hoa-hub-auth.onrender.com
+        value: https://psix-hub-auth.onrender.com
       - key: PROJECT_URL_DA4
         value: https://moviematch-api-fqmq.onrender.com
 
