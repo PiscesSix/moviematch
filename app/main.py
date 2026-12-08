@@ -2,14 +2,14 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app import bootstrap, watchlist
+from app import bootstrap, ui, watchlist
 from app.queries import GET_MOVIE, GET_SIMILAR_MOVIES, SEARCH_MOVIES
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -35,24 +35,27 @@ templates.env.globals["portal_url"] = watchlist.PORTAL_URL
 
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
-def home(
+def home(request: Request, q: str = Query(default="", max_length=100), db: Session = Depends(get_db)):
+    if q.strip():
+        return RedirectResponse(f"/browse?q={q.strip()}", status_code=303)
+    return templates.TemplateResponse(request=request, name="index.html",
+                                      context={"s": ui.home_sections(db), "genres": ui.genres(db)})
+
+
+@app.get("/browse", response_class=HTMLResponse, include_in_schema=False)
+def browse_page(
     request: Request,
     q: str = Query(default="", max_length=100),
+    genre: str = Query(default="", max_length=30),
+    sort: str = Query(default="popular", pattern="^(popular|rating|newest)$"),
+    page: int = Query(default=1, ge=1, le=500),
     db: Session = Depends(get_db),
 ):
-    movies = []
-    clean_query = q.strip()
-    if clean_query:
-        movies = db.execute(
-            SEARCH_MOVIES,
-            {"pattern": f"%{clean_query}%", "limit": 20},
-        ).mappings().all()
-
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html",
-        context={"query": clean_query, "movies": movies},
-    )
+    movies, total = ui.browse(db, genre=genre or None, q=q.strip(), sort=sort, page=page)
+    pages = max(1, -(-total // ui.PAGE_SIZE))
+    return templates.TemplateResponse(request=request, name="browse.html", context={
+        "movies": movies, "total": total, "q": q.strip(), "genre": genre, "sort": sort, "page": page,
+        "pages": pages, "genres": ui.genres(db)})
 
 
 @app.get(
@@ -77,7 +80,7 @@ def recommendation_page(
     return templates.TemplateResponse(
         request=request,
         name="recommendations.html",
-        context={"movie": movie, "recommendations": recommendations},
+        context={"movie": ui.decorate(movie), "recommendations": [ui.decorate(r) for r in recommendations]},
     )
 
 

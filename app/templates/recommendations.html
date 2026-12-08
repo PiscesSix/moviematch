@@ -1,32 +1,31 @@
 {% extends "base.html" %}
-{% block title %}Goi y cho {{ movie.title }}{% endblock %}
+{% from "_macros.html" import poster %}
+{% block title %}Phim tuong tu {{ movie.name }} - MovieMatch{% endblock %}
 {% block content %}
-<a class="back" href="/">&larr; Tim phim khac</a>
-<section class="selected">
-  <p class="eyebrow">PHIM DA CHON</p>
-  <h1>{{ movie.title }}</h1>
-  <p>{{ movie.genres | replace('|', ' / ') }}</p>
-  <button class="wl wide" data-movie="{{ movie.movie_id }}">+ Xem sau</button>
+<section class="detail" style="{{ movie.style }}">
+  <div class="detail-in">
+    <div class="poster big" style="{{ movie.style }}"><div class="art"><span class="g">{{ movie.genre_list[0] if movie.genre_list }}</span><strong>{{ movie.name }}</strong>{% if movie.year %}<em>{{ movie.year }}</em>{% endif %}</div></div>
+    <div class="info">
+      <a class="back" href="javascript:history.back()">&larr; Quay lai</a>
+      <h1>{{ movie.name }}{% if movie.year %} <small>({{ movie.year }})</small>{% endif %}</h1>
+      <p class="chips">
+        <span class="chip rate">&#9733; {{ "%.2f" | format(movie.average_rating) }} / 5</span>
+        <span class="chip">{{ movie.rating_count }} luot danh gia</span>
+        {% for g in movie.genre_list %}<a class="chip" href="/browse?genre={{ g }}">{{ g }}</a>{% endfor %}
+      </p>
+      <p class="lead">Nhung nguoi da danh gia cao phim nay cung thuong danh gia cao cac phim ben duoi. Do tuong dong la adjusted cosine da hieu chinh theo so nguoi danh gia chung.</p>
+      <div class="actions"><button class="btn wl wide" data-movie="{{ movie.movie_id }}">+ Xem sau</button></div>
+    </div>
+  </div>
 </section>
-
-<h2>Phim tuong tu</h2>
-{% if recommendations %}
-<div class="grid">
-  {% for item in recommendations %}
-  <article class="card">
-    <span class="rank">#{{ item.rank }}</span>
-    <button class="wl" data-movie="{{ item.movie_id }}" title="Them vao danh sach xem sau" aria-label="Xem sau">+</button>
-    <h3>{{ item.title }}</h3>
-    <p>{{ item.genres | replace('|', ' / ') }}</p>
-    <small>
-      Tuong dong {{ "%.3f" | format(item.similarity) }} /
-      {{ item.common_raters }} nguoi danh gia chung /
-      {{ "%.2f" | format(item.average_rating) }}/5
-    </small>
-  </article>
-  {% endfor %}
+<div class="container">
+  <div class="page-head"><h2>Phim tuong tu</h2><p class="muted">{{ recommendations | length }} goi y, xep theo do tuong dong</p></div>
+  {% if recommendations %}
+  <div class="grid">
+    {% for item in recommendations %}{{ poster(item, badge=('%d%%' % (item.similarity * 100)) ~ ' hop', sub=item.common_raters ~ ' nguoi danh gia chung') }}{% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">Phim nay chua co du du lieu de tao goi y dang tin cay (can it nhat 10 luot danh gia).</p>
+  {% endif %}
 </div>
-{% else %}
-<p>Phim nay chua co du du lieu de tao goi y dang tin cay.</p>
-{% endif %}
 {% endblock %}
