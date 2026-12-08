@@ -13,11 +13,11 @@ services:
           property: connectionString
       # Dang nhap chung: chi can khoa cong khai (JWKS) cua Hub Auth, khong co bi mat dung chung.
       - key: HUB_JWKS_URL
-        value: https://hub-auth.onrender.com/.well-known/jwks.json
+        value: https://hoa-hub-auth.onrender.com/.well-known/jwks.json
       - key: HUB_ISSUER
-        value: https://hub-auth.onrender.com
+        value: https://hoa-hub-auth.onrender.com
       - key: HUB_PORTAL_URL
-        value: https://hub-portal.onrender.com
+        value: https://hoa-hub-portal.onrender.com
       - key: PYTHONUNBUFFERED
         value: "1"
 
