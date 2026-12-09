@@ -1,31 +1,31 @@
 {% extends "base.html" %}
 {% from "_macros.html" import poster %}
-{% block title %}Phim tuong tu {{ movie.name }} - MovieMatch{% endblock %}
+{% block title %}Phim tương tự {{ movie.name }} - MovieMatch{% endblock %}
 {% block content %}
 <section class="detail" style="{{ movie.style }}">
   <div class="detail-in">
-    <div class="poster big" style="{{ movie.style }}"><div class="art"><span class="g">{{ movie.genre_list[0] if movie.genre_list }}</span><strong>{{ movie.name }}</strong>{% if movie.year %}<em>{{ movie.year }}</em>{% endif %}</div></div>
+    <div class="poster big" style="{{ movie.style }}"><div class="art"><span class="g">{{ movie.genre_list[0] | vi if movie.genre_list }}</span><strong>{{ movie.name }}</strong>{% if movie.year %}<em>{{ movie.year }}</em>{% endif %}</div></div>
     <div class="info">
-      <a class="back" href="javascript:history.back()">&larr; Quay lai</a>
+      <a class="back" href="javascript:history.back()">&larr; Quay lại</a>
       <h1>{{ movie.name }}{% if movie.year %} <small>({{ movie.year }})</small>{% endif %}</h1>
       <p class="chips">
         <span class="chip rate">&#9733; {{ "%.2f" | format(movie.average_rating) }} / 5</span>
-        <span class="chip">{{ movie.rating_count }} luot danh gia</span>
-        {% for g in movie.genre_list %}<a class="chip" href="/browse?genre={{ g }}">{{ g }}</a>{% endfor %}
+        <span class="chip">{{ movie.rating_count }} lượt đánh giá</span>
+        {% for g in movie.genre_list %}<a class="chip" href="/browse?genre={{ g }}">{{ g | vi }}</a>{% endfor %}
       </p>
-      <p class="lead">Nhung nguoi da danh gia cao phim nay cung thuong danh gia cao cac phim ben duoi. Do tuong dong la adjusted cosine da hieu chinh theo so nguoi danh gia chung.</p>
+      <p class="lead">Những người đã chấm cao phim này cũng thường chấm cao các phim bên dưới. Độ tương đồng được tính bằng adjusted cosine, hiệu chỉnh theo số người cùng đánh giá.</p>
       <div class="actions"><button class="btn wl wide" data-movie="{{ movie.movie_id }}">+ Xem sau</button></div>
     </div>
   </div>
 </section>
 <div class="container">
-  <div class="page-head"><h2>Phim tuong tu</h2><p class="muted">{{ recommendations | length }} goi y, xep theo do tuong dong</p></div>
+  <div class="page-head"><h2>Phim tương tự</h2><p class="muted">{{ recommendations | length }} gợi ý, xếp theo độ tương đồng</p></div>
   {% if recommendations %}
   <div class="grid">
-    {% for item in recommendations %}{{ poster(item, badge=('%d%%' % (item.similarity * 100)) ~ ' hop', sub=item.common_raters ~ ' nguoi danh gia chung') }}{% endfor %}
+    {% for item in recommendations %}{{ poster(item, badge=('%d%%' % (item.similarity * 100)) ~ ' hợp', sub=item.common_raters ~ ' người cùng chấm') }}{% endfor %}
   </div>
   {% else %}
-  <p class="empty">Phim nay chua co du du lieu de tao goi y dang tin cay (can it nhat 10 luot danh gia).</p>
+  <p class="empty">Phim này chưa đủ dữ liệu để gợi ý đáng tin cậy (cần ít nhất 10 lượt đánh giá).</p>
   {% endif %}
 </div>
 {% endblock %}

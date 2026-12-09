@@ -59,7 +59,7 @@ def list_watchlist(user: dict = Depends(current_user), db: Session = Depends(get
 @router.put("/watchlist/{movie_id}", status_code=204)
 def add_watchlist(movie_id: int, user: dict = Depends(current_user), db: Session = Depends(get_db)):
     if db.execute(text("SELECT 1 FROM movies WHERE movie_id = :m"), {"m": movie_id}).first() is None:
-        raise HTTPException(404, "Khong tim thay phim.")
+        raise HTTPException(404, "Không tìm thấy phim.")
     count = db.execute(text("SELECT count(*) FROM watchlist WHERE user_sub = :s"), {"s": user["sub"]}).scalar_one()
     if count >= 200:
         raise HTTPException(409, "Danh sach toi da 200 phim.")

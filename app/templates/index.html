@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 {% from "_macros.html" import poster, row %}
-{% block title %}MovieMatch - Goi y phim{% endblock %}
+{% block title %}MovieMatch - Gợi ý phim{% endblock %}
 {% block content %}
 {% set h = s.hero[0] %}
 <section class="hero" style="{{ h.style }}">
   <div class="hero-in">
-    <p class="eyebrow">NOI BAT</p>
+    <p class="eyebrow">NỔI BẬT</p>
     <h1>{{ h.name }}</h1>
     <p class="chips">
       <span class="chip rate">&#9733; {{ "%.1f" | format(h.average_rating) }}</span>
       {% if h.year %}<span class="chip">{{ h.year }}</span>{% endif %}
-      <span class="chip">{{ h.rating_count }} luot danh gia</span>
-      {% for g in h.genre_list[:3] %}<a class="chip" href="/browse?genre={{ g }}">{{ g }}</a>{% endfor %}
+      <span class="chip">{{ h.rating_count }} lượt đánh giá</span>
+      {% for g in h.genre_list[:3] %}<a class="chip" href="/browse?genre={{ g }}">{{ g | vi }}</a>{% endfor %}
     </p>
-    <p class="lead">Chon mot phim de xem nhung phim co mau danh gia tuong tu, tinh tu hang tram nghin luot danh gia that cua cong dong MovieLens.</p>
+    <p class="lead">Chọn một bộ phim, hệ thống gợi ý ngay những phim được người xem chấm điểm tương tự — tính từ hàng trăm nghìn lượt đánh giá thật của cộng đồng MovieLens.</p>
     <div class="actions">
-      <a class="btn primary" href="/recommendations/{{ h.movie_id }}">&#9654; Xem phim tuong tu</a>
+      <a class="btn primary" href="/recommendations/{{ h.movie_id }}">&#9654; Phim tương tự</a>
       <button class="btn wl wide" data-movie="{{ h.movie_id }}">+ Xem sau</button>
     </div>
   </div>
@@ -24,15 +24,15 @@
   </div>
 </section>
 
-<nav class="genre-bar" aria-label="The loai">
-  {% for g in genres[:14] %}<a href="/browse?genre={{ g.genre }}">{{ g.genre }}</a>{% endfor %}
-  <a href="/browse" class="all">Tat ca &rsaquo;</a>
+<nav class="genre-bar" aria-label="Thể loại">
+  {% for g in genres[:14] %}<a href="/browse?genre={{ g.genre }}">{{ g.genre | vi }}</a>{% endfor %}
+  <a href="/browse" class="all">Tất cả &rsaquo;</a>
 </nav>
 
 <div class="container">
-  {{ row("Pho bien nhat", s.popular, "/browse?sort=popular") }}
-  {{ row("Diem danh gia cao", s.top, "/browse?sort=rating") }}
-  {{ row("Phim moi", s.newest, "/browse?sort=newest") }}
-  {% for g, movies in s.genre_rows.items() %}{{ row(g, movies, "/browse?genre=" ~ g) }}{% endfor %}
+  {{ row("Phổ biến nhất", s.popular, "/browse?sort=popular") }}
+  {{ row("Điểm đánh giá cao", s.top, "/browse?sort=rating") }}
+  {{ row("Phim mới", s.newest, "/browse?sort=newest") }}
+  {% for g, movies in s.genre_rows.items() %}{{ row(g | vi, movies, "/browse?genre=" ~ g) }}{% endfor %}
 </div>
 {% endblock %}

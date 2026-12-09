@@ -5,26 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}MovieMatch{% endblock %}</title>
   <meta name="theme-color" content="#0b0d14">
-  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}?v=3">
+  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}?v=4">
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="/"><span class="logo">M</span>MovieMatch</a>
     <nav class="main-nav">
-      <a href="/browse?sort=popular">Pho bien</a>
-      <a href="/browse?sort=rating">Diem cao</a>
-      <a href="/browse?sort=newest">Moi nhat</a>
+      <a href="/browse?sort=popular">Phổ biến</a>
+      <a href="/browse?sort=rating">Điểm cao</a>
+      <a href="/browse?sort=newest">Mới nhất</a>
       <a href="/watchlist">Xem sau</a>
     </nav>
     <form class="top-search" action="/browse" method="get" role="search">
-      <input name="q" value="{{ q or '' }}" placeholder="Tim phim..." aria-label="Tim phim" maxlength="100">
-      <button type="submit" aria-label="Tim">&#128269;</button>
+      <input name="q" value="{{ q or '' }}" placeholder="Tìm tên phim…" aria-label="Tìm phim" maxlength="100">
+      <button type="submit" aria-label="Tìm">&#128269;</button>
     </form>
-    <a class="docs-link" href="/docs">API</a>
+    <a class="docs-link" href="/docs">Tài liệu API</a>
     <span id="who" class="who" data-portal="{{ portal_url }}"></span>
   </header>
   <main>{% block content %}{% endblock %}</main>
-  <footer class="site-footer">MovieMatch &middot; goi y phim bang item-item collaborative filtering tren MovieLens Latest Small &middot; <a href="https://grouplens.org/datasets/movielens/">GroupLens</a></footer>
-  <script src="{{ url_for('static', path='/hub.js') }}?v=3"></script>
+  <footer class="site-footer">MovieMatch &middot; gợi ý phim bằng lọc cộng tác item–item trên bộ dữ liệu MovieLens Latest Small &middot; <a href="https://grouplens.org/datasets/movielens/">GroupLens</a></footer>
+  <script src="{{ url_for('static', path='/hub.js') }}?v=4"></script>
 </body>
 </html>

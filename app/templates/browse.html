@@ -1,34 +1,34 @@
 {% extends "base.html" %}
 {% from "_macros.html" import poster %}
-{% block title %}{{ genre or ('Tim: ' ~ q if q else 'Tat ca phim') }} - MovieMatch{% endblock %}
+{% block title %}{{ (genre | vi) or ('Tìm: ' ~ q if q else 'Tất cả phim') }} - MovieMatch{% endblock %}
 {% block content %}
 <div class="container">
   <div class="page-head">
-    <h1>{% if q %}Ket qua cho &ldquo;{{ q }}&rdquo;{% elif genre %}{{ genre }}{% else %}Tat ca phim{% endif %}</h1>
+    <h1>{% if q %}Kết quả cho &ldquo;{{ q }}&rdquo;{% elif genre %}{{ genre | vi }}{% else %}Tất cả phim{% endif %}</h1>
     <p class="muted">{{ total }} phim{% if pages > 1 %} &middot; trang {{ page }}/{{ pages }}{% endif %}</p>
   </div>
   <div class="filters">
     <div class="chips-scroll">
-      <a class="pill {{ '' if genre else 'on' }}" href="/browse?sort={{ sort }}{{ '&q=' ~ q if q }}">Tat ca</a>
-      {% for g in genres %}<a class="pill {{ 'on' if g.genre == genre }}" href="/browse?genre={{ g.genre }}&sort={{ sort }}{{ '&q=' ~ q if q }}">{{ g.genre }}</a>{% endfor %}
+      <a class="pill {{ '' if genre else 'on' }}" href="/browse?sort={{ sort }}{{ '&q=' ~ q if q }}">Tất cả</a>
+      {% for g in genres %}<a class="pill {{ 'on' if g.genre == genre }}" href="/browse?genre={{ g.genre }}&sort={{ sort }}{{ '&q=' ~ q if q }}">{{ g.genre | vi }}</a>{% endfor %}
     </div>
     <div class="sorts">
-      {% for key, label in (('popular','Pho bien'),('rating','Diem cao'),('newest','Moi nhat')) %}
+      {% for key, label in (('popular','Phổ biến'),('rating','Điểm cao'),('newest','Mới nhất')) %}
       <a class="pill {{ 'on' if sort == key }}" href="/browse?sort={{ key }}{{ '&genre=' ~ genre if genre }}{{ '&q=' ~ q if q }}">{{ label }}</a>{% endfor %}
     </div>
   </div>
   {% if movies %}
   <div class="grid">{% for m in movies %}{{ poster(m) }}{% endfor %}</div>
   {% if pages > 1 %}
-  <nav class="pager" aria-label="Phan trang">
+  <nav class="pager" aria-label="Phân trang">
     {% set base = '/browse?sort=' ~ sort ~ ('&genre=' ~ genre if genre else '') ~ ('&q=' ~ q if q else '') %}
-    {% if page > 1 %}<a class="pill" href="{{ base }}&page={{ page - 1 }}">&lsaquo; Truoc</a>{% endif %}
+    {% if page > 1 %}<a class="pill" href="{{ base }}&page={{ page - 1 }}">&lsaquo; Trước</a>{% endif %}
     <span class="muted">Trang {{ page }} / {{ pages }}</span>
     {% if page < pages %}<a class="pill" href="{{ base }}&page={{ page + 1 }}">Sau &rsaquo;</a>{% endif %}
   </nav>
   {% endif %}
   {% else %}
-  <p class="empty">Khong tim thay phim phu hop. Thu bo bot bo loc hoac doi tu khoa.</p>
+  <p class="empty">Không tìm thấy phim phù hợp. Hãy thử bớt bộ lọc hoặc đổi từ khóa.</p>
   {% endif %}
 </div>
 {% endblock %}

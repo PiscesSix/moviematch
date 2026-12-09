@@ -1,7 +1,7 @@
 {% macro poster(m, badge=None, sub=None) %}
 <a class="poster" href="/recommendations/{{ m.movie_id }}" style="{{ m.style }}" title="{{ m.name }}">
-  <div class="art">
-    <span class="g">{{ (m.genre_list[0] if m.genre_list else '') }}</span>
+  <div class="art"><i class="play" aria-hidden="true">&#9654;</i>
+    <span class="g">{{ (m.genre_list[0] | vi if m.genre_list else '') }}</span>
     <strong>{{ m.name }}</strong>
     {% if m.year %}<em>{{ m.year }}</em>{% endif %}
   </div>
@@ -9,14 +9,14 @@
   {% if badge %}<span class="tag s">{{ badge }}</span>{% endif %}
   <div class="meta">
     <h3>{{ m.name }}</h3>
-    <p>{{ sub if sub else (m.year or '') ~ ((' · ' ~ m.genre_list[0]) if m.genre_list else '') }}</p>
+    <p>{{ sub if sub else (m.year or '') ~ ((' · ' ~ (m.genre_list[0] | vi)) if m.genre_list else '') }}</p>
   </div>
 </a>
 {% endmacro %}
 
 {% macro row(title, movies, href=None) %}
 <section class="shelf">
-  <div class="shelf-head"><h2>{{ title }}</h2>{% if href %}<a href="{{ href }}">Xem tat ca &rsaquo;</a>{% endif %}</div>
+  <div class="shelf-head"><h2>{{ title }}</h2>{% if href %}<a href="{{ href }}">Xem tất cả &rsaquo;</a>{% endif %}</div>
   <div class="strip">{% for m in movies %}{{ poster(m) }}{% endfor %}</div>
 </section>
 {% endmacro %}
