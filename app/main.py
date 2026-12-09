@@ -32,6 +32,7 @@ app.include_router(watchlist.router)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 templates.env.globals["portal_url"] = watchlist.PORTAL_URL
+templates.env.filters["vi"] = ui.vi
 
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
@@ -70,7 +71,7 @@ def recommendation_page(
 ):
     movie = db.execute(GET_MOVIE, {"movie_id": movie_id}).mappings().first()
     if movie is None:
-        raise HTTPException(status_code=404, detail="Khong tim thay phim.")
+        raise HTTPException(status_code=404, detail="Không tìm thấy phim.")
 
     recommendations = db.execute(
         GET_SIMILAR_MOVIES,
@@ -105,7 +106,7 @@ def similar_movies_api(
 ):
     movie = db.execute(GET_MOVIE, {"movie_id": movie_id}).mappings().first()
     if movie is None:
-        raise HTTPException(status_code=404, detail="Khong tim thay phim.")
+        raise HTTPException(status_code=404, detail="Không tìm thấy phim.")
 
     rows = db.execute(
         GET_SIMILAR_MOVIES,

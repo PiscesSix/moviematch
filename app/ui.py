@@ -87,3 +87,17 @@ def home_sections(db: Session) -> dict:
             rows[g], _ = browse(db, genre=g, sort="popular", size=14)
         return {"hero": popular[:5], "popular": popular, "top": top, "newest": newest, "genre_rows": rows}
     return cached("home", 600, build)
+
+
+GENRE_VI = {
+    "Action": "Hành động", "Adventure": "Phiêu lưu", "Animation": "Hoạt hình", "Children": "Thiếu nhi",
+    "Comedy": "Hài", "Crime": "Hình sự", "Documentary": "Tài liệu", "Drama": "Chính kịch",
+    "Fantasy": "Giả tưởng", "Film-Noir": "Phim đen", "Horror": "Kinh dị", "IMAX": "IMAX",
+    "Musical": "Ca nhạc", "Mystery": "Bí ẩn", "Romance": "Lãng mạn", "Sci-Fi": "Khoa học viễn tưởng",
+    "Thriller": "Giật gân", "War": "Chiến tranh", "Western": "Cao bồi", "(no genres listed)": "Chưa phân loại",
+}
+
+
+def vi(genre):
+    """Tên thể loại tiếng Việt (giá trị trong URL/CSDL vẫn là tiếng Anh)."""
+    return GENRE_VI.get(genre, genre)
