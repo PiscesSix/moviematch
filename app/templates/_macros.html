@@ -1,6 +1,6 @@
 {% macro poster(m, badge=None, sub=None) %}
 <a class="poster" href="/recommendations/{{ m.movie_id }}" style="{{ m.style }}" title="{{ m.name }}">
-  <div class="art"><i class="play" aria-hidden="true">&#9654;</i>
+  <div class="art{{ ' has-img' if m.poster_url }}">{% if m.poster_url %}<img src="{{ m.poster_url }}" alt="Poster {{ m.name }}" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('has-img');this.remove()">{% endif %}<i class="play" aria-hidden="true">&#9654;</i>
     <span class="g">{{ (m.genre_list[0] | vi if m.genre_list else '') }}</span>
     <strong>{{ m.name }}</strong>
     {% if m.year %}<em>{{ m.year }}</em>{% endif %}

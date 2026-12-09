@@ -4,7 +4,7 @@
 {% block content %}
 <section class="detail" style="{{ movie.style }}">
   <div class="detail-in">
-    <div class="poster big" style="{{ movie.style }}"><div class="art"><span class="g">{{ movie.genre_list[0] | vi if movie.genre_list }}</span><strong>{{ movie.name }}</strong>{% if movie.year %}<em>{{ movie.year }}</em>{% endif %}</div></div>
+    <div class="poster big" style="{{ movie.style }}"><div class="art{{ ' has-img' if movie.poster_url }}">{% if movie.poster_url %}<img src="{{ movie.poster_url }}" alt="Poster {{ movie.name }}" decoding="async" onerror="this.parentNode.classList.remove('has-img');this.remove()">{% endif %}<span class="g">{{ movie.genre_list[0] | vi if movie.genre_list }}</span><strong>{{ movie.name }}</strong>{% if movie.year %}<em>{{ movie.year }}</em>{% endif %}</div></div>
     <div class="info">
       <a class="back" href="javascript:history.back()">&larr; Quay lại</a>
       <h1>{{ movie.name }}{% if movie.year %} <small>({{ movie.year }})</small>{% endif %}</h1>
