@@ -32,6 +32,7 @@ app.include_router(watchlist.router)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 templates.env.globals["portal_url"] = watchlist.PORTAL_URL
+templates.env.globals["auth_url"] = watchlist.AUTH_URL
 templates.env.filters["vi"] = ui.vi
 
 

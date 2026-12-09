@@ -13,7 +13,8 @@ from app.database import engine, get_db
 from app.hub_auth_client import HubAuthError, HubVerifier
 
 verifier = HubVerifier()
-PORTAL_URL = os.getenv("HUB_PORTAL_URL", "").rstrip("/")
+PORTAL_URL = os.getenv("HUB_PORTAL_URL", "https://psix-hub-portal.onrender.com").rstrip("/")
+AUTH_URL = os.getenv("HUB_AUTH_URL", "https://psix-hub-auth.onrender.com").rstrip("/")  # dich vu dang nhap doc lap
 router = APIRouter(prefix="/api", tags=["Tai khoan chung"])
 
 DDL = text("""
