@@ -1,4 +1,4 @@
-// Đăng nhập chung: nhan token tu portal (fragment #hub_token=...), goi API kem Bearer.
+// Đăng nhập chung: nhan token tu dich vu Hub Auth (fragment #hub_token=...), goi API kem Bearer.
 (() => {
   const KEY = "hub_token";
   const frag = new URLSearchParams(location.hash.slice(1));
@@ -11,16 +11,16 @@
   if (claims && claims.exp * 1000 < Date.now()) { localStorage.removeItem(KEY); tok = claims = null; }
 
   const who = document.getElementById("who");
-  const portal = who && who.dataset.portal;
+  const portal = who && who.dataset.auth;  // dich vu dang nhap doc lap (Hub Auth)
   if (who) {
     if (claims) { who.innerHTML = ""; const s = document.createElement("span"); s.textContent = claims.name || claims.username; const b = document.createElement("button"); b.className = "linkbtn"; b.textContent = "Đăng xuất"; b.onclick = () => { localStorage.removeItem(KEY); location.reload(); }; who.append(s, b); }
-    else if (portal) { const a = document.createElement("a"); a.href = `${portal}/#/dang-nhap?return=${encodeURIComponent(location.origin + location.pathname)}`; a.textContent = "Đăng nhập"; a.className = "docs-link"; who.append(a); }
+    else if (portal) { const a = document.createElement("a"); a.href = `${portal}/dang-nhap?return=${encodeURIComponent(location.origin + location.pathname)}`; a.textContent = "Đăng nhập"; a.className = "docs-link"; who.append(a); }
   }
   const call = (method, path) => fetch(path, { method, headers: tok ? { Authorization: `Bearer ${tok}` } : {} });
 
   document.querySelectorAll("button.wl").forEach(btn => btn.addEventListener("click", async e => {
     e.preventDefault(); e.stopPropagation();
-    if (!claims) { if (portal) location.href = `${portal}/#/dang-nhap?return=${encodeURIComponent(location.href.split("#")[0])}`; return; }
+    if (!claims) { if (portal) location.href = `${portal}/dang-nhap?return=${encodeURIComponent(location.href.split("#")[0])}`; return; }
     const r = await call("PUT", `/api/watchlist/${btn.dataset.movie}`);
     if (r.status === 204) { btn.textContent = btn.classList.contains("wide") ? "Đã lưu" : "✓"; btn.disabled = true; }
     else if (r.status === 401) { localStorage.removeItem(KEY); location.reload(); }

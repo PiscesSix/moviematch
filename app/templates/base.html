@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}MovieMatch{% endblock %}</title>
   <meta name="theme-color" content="#0b0d14">
-  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}?v=5">
+  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}?v=6">
 </head>
 <body>
   <header class="site-header">
@@ -20,8 +20,9 @@
       <input name="q" value="{{ q or '' }}" placeholder="Tìm tên phim…" aria-label="Tìm phim" maxlength="100">
       <button type="submit" aria-label="Tìm">&#128269;</button>
     </form>
-    <a class="docs-link" href="/docs">Tài liệu API</a>
-    <span id="who" class="who" data-portal="{{ portal_url }}"></span>
+    <a class="docs-link" href="/docs">API</a>
+    <a class="docs-link" href="{{ portal_url }}" title="Trang giới thiệu các dự án">Trang chủ</a>
+    <span id="who" class="who" data-auth="{{ auth_url }}" data-portal="{{ portal_url }}"></span>
   </header>
   <main>{% block content %}{% endblock %}</main>
   <footer class="site-footer">MovieMatch &middot; gợi ý phim bằng lọc cộng tác item–item trên bộ dữ liệu MovieLens Latest Small &middot; <a href="https://grouplens.org/datasets/movielens/">GroupLens</a></footer>
