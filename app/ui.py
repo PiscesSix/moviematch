@@ -1,7 +1,9 @@
 """Ham ho tro giao dien: tach nam khoi tieu de, poster sinh bang CSS, cache nho cho trang chu."""
 import hashlib
+import json
 import re
 import time
+from pathlib import Path
 
 from sqlalchemy.orm import Session
 
@@ -16,6 +18,17 @@ _ARTICLE_RE = re.compile(r"^(?P<rest>.*), (?P<art>The|A|An|Le|La|Les|Il|Der|Die|
 GENRE_HUE = {"Action": 8, "Adventure": 28, "Animation": 190, "Children": 160, "Comedy": 45, "Crime": 345,
              "Documentary": 120, "Drama": 265, "Fantasy": 300, "Film-Noir": 220, "Horror": 355, "IMAX": 205,
              "Musical": 320, "Mystery": 250, "Romance": 330, "Sci-Fi": 215, "Thriller": 275, "War": 90, "Western": 25}
+
+
+def _load_posters() -> dict[int, str]:
+    f = Path(__file__).resolve().parent.parent / "seed" / "posters.json"
+    try:
+        return {int(k): v for k, v in json.loads(f.read_text()).items() if v}
+    except (OSError, ValueError):
+        return {}
+
+
+POSTERS = _load_posters()  # movie_id -> URL poster (scripts/fetch_posters.py); thieu thi dung poster CSS
 
 
 def split_title(raw: str) -> tuple[str, str | None]:
@@ -44,6 +57,7 @@ def decorate(row) -> dict:
     d = dict(row)
     d["name"], parsed_year = split_title(d["title"])
     d["year"] = d.get("year") or parsed_year
+    d["poster_url"] = POSTERS.get(d["movie_id"])
     d["style"] = poster_style(d["movie_id"], d["genres"])
     d["genre_list"] = [g for g in d["genres"].split("|") if g and g != "(no genres listed)"]
     return d

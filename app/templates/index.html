@@ -20,7 +20,7 @@
     </div>
   </div>
   <div class="hero-side">
-    {% for m in s.hero[1:5] %}<a href="/recommendations/{{ m.movie_id }}" class="mini" style="{{ m.style }}"><strong>{{ m.name }}</strong><span>&#9733; {{ "%.1f" | format(m.average_rating) }}</span></a>{% endfor %}
+    {% for m in s.hero[1:5] %}<a href="/recommendations/{{ m.movie_id }}" class="mini{{ ' has-img' if m.poster_url }}" style="{{ m.style }}{{ ';--img:url(' ~ m.poster_url ~ ')' if m.poster_url }}"><strong>{{ m.name }}</strong><span>&#9733; {{ "%.1f" | format(m.average_rating) }}</span></a>{% endfor %}
   </div>
 </section>
 
