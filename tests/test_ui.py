@@ -39,7 +39,7 @@ def test_pages_render():
 
 @needs_db
 def test_guest_apis_and_poster_proxy(monkeypatch, tmp_path):
-    from app import posters
+    from app import posters, ui
     monkeypatch.setattr(posters, "CACHE", tmp_path)
     monkeypatch.setattr(posters, "_download", lambda url: b"\xff\xd8fake-jpeg")
     with TestClient(app) as c:
@@ -50,10 +50,11 @@ def test_guest_apis_and_poster_proxy(monkeypatch, tmp_path):
         assert c.get("/api/movies/batch", params={"ids": "abc"}).json() == []
         s = c.get("/api/suggest", params={"q": "matrix"}).json()
         assert s and "Matrix" in s[0]["name"] and s[0]["poster_url"].startswith("/poster/")
-        p = c.get("/poster/1", follow_redirects=False)      # chua cache: chuyen toi Wikimedia, tai nen
+        pid = next(i for i in ui.POSTERS if not (posters.BAKED / f"{i}_small.jpg").exists())   # phim chua dong goi san
+        p = c.get(f"/poster/{pid}", follow_redirects=False)      # chua cache: chuyen toi Wikimedia, tai nen
         assert p.status_code == 302 and "wikimedia.org" in p.headers["location"]
-        posters.fetch_to_cache(1)
-        p = c.get("/poster/1")
+        posters.fetch_to_cache(pid)
+        p = c.get(f"/poster/{pid}")
         assert p.status_code == 200 and "max-age" in p.headers["cache-control"]
         assert c.get("/poster/999999999").status_code == 404
         # che do khach: trang xem sau va trang chu hien thi khong can dang nhap
