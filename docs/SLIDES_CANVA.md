@@ -82,11 +82,11 @@ Màu: nền trắng, tím nhấn `#5b4bdb`, chữ `#18202a`. Font Inter / Be Vie
 
 ## Slide 8 — Giao diện, nền tảng và demo
 - Duyệt, lọc thể loại, sắp xếp, phân trang, poster
-- Danh sách xem sau, đăng nhập chung qua Hub Auth (SSO)
+- Chế độ khách (không cần đăng nhập), xem sau, SSO tùy chọn
 - Responsive, có bản mobile
 - Demo: tìm "Toy Story" → xem 20 gợi ý
 
-**Hình:** `figures/screenshots/prod_da4_browse.png`, `prod_da4_mobile.png`, `prod_hub_arch.png`
+**Hình:** `figures/screenshots/ui2_home.png`, `ui2_browse.png`, `ui2_mobile.png`, `prod_hub_arch.png`
 **Ghi chú:** Ngoài yêu cầu gốc, nhóm thêm xem sau và đăng nhập chung cho hệ sinh thái nhiều dự án.
 
 ---

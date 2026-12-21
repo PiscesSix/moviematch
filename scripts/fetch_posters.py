@@ -54,7 +54,8 @@ def candidates(raw: str):
     name, year = split_title(raw)
     if re.search(r"\(.*\)$", name) and not name.startswith("("):
         name = re.sub(r"\s*\([^)]*\)\s*$", "", name)
-    return name, year, ([f"{name} ({year} film)"] if year else []) + [f"{name} (film)", name]
+    extra = [f"{name} ({year} {k} film)" for k in ("Disney", "American", "British", "French", "animated")] if year else []
+    return name, year, ([f"{name} ({year} film)"] if year else []) + extra + [f"{name} (film)", name]
 
 
 def existing(titles):

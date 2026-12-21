@@ -1,31 +1,36 @@
 {% extends "base.html" %}
-{% from "_macros.html" import poster %}
+{% from "_macros.html" import poster, art %}
 {% block title %}Phim tương tự {{ movie.name }} - MovieMatch{% endblock %}
 {% block content %}
 <section class="detail" style="{{ movie.style }}">
+  {% if movie.poster_url %}<img class="bg" src="{{ movie.poster_url }}" alt="" onerror="this.remove()">{% endif %}
+  <div class="shade"></div>
   <div class="detail-in">
-    <div class="poster big" style="{{ movie.style }}"><div class="art{{ ' has-img' if movie.poster_url }}">{% if movie.poster_url %}<img src="{{ movie.poster_url }}" alt="Poster {{ movie.name }}" decoding="async" onerror="this.parentNode.classList.remove('has-img');this.remove()">{% endif %}<span class="g">{{ movie.genre_list[0] | vi if movie.genre_list }}</span><strong>{{ movie.name }}</strong>{% if movie.year %}<em>{{ movie.year }}</em>{% endif %}</div></div>
+    <div class="poster big">{{ art(movie, big=True, eager=True) }}</div>
     <div class="info">
-      <a class="back" href="javascript:history.back()">&larr; Quay lại</a>
+      <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a> &rsaquo; <a href="/browse">Phim</a> &rsaquo; <span>{{ movie.name }}</span></nav>
       <h1>{{ movie.name }}{% if movie.year %} <small>({{ movie.year }})</small>{% endif %}</h1>
       <p class="chips">
         <span class="chip rate">&#9733; {{ "%.2f" | format(movie.average_rating) }} / 5</span>
         <span class="chip">{{ movie.rating_count }} lượt đánh giá</span>
         {% for g in movie.genre_list %}<a class="chip" href="/browse?genre={{ g }}">{{ g | vi }}</a>{% endfor %}
       </p>
-      <p class="lead">Những người đã chấm cao phim này cũng thường chấm cao các phim bên dưới. Độ tương đồng được tính bằng adjusted cosine, hiệu chỉnh theo số người cùng đánh giá.</p>
-      <div class="actions"><button class="btn wl wide" data-movie="{{ movie.movie_id }}">+ Xem sau</button></div>
+      <p class="lead">Những người chấm cao phim này cũng thường chấm cao các phim bên dưới. Độ tương đồng tính bằng adjusted cosine, hiệu chỉnh theo số người cùng đánh giá.</p>
+      <div class="actions">
+        <button type="button" class="btn primary wl wide" data-movie="{{ movie.movie_id }}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Xem sau</span></button>
+        <a class="btn ghost" href="javascript:history.back()">&larr; Quay lại</a>
+      </div>
     </div>
   </div>
 </section>
 <div class="container">
-  <div class="page-head"><h2>Phim tương tự</h2><p class="muted">{{ recommendations | length }} gợi ý, xếp theo độ tương đồng</p></div>
+  <div class="page-head"><h2>Phim tương tự</h2><p class="muted">{{ recommendations | length }} gợi ý, xếp theo độ tương đồng · “% hợp” là điểm tương đồng</p></div>
   {% if recommendations %}
   <div class="grid">
     {% for item in recommendations %}{{ poster(item, badge=('%d%%' % (item.similarity * 100)) ~ ' hợp', sub=item.common_raters ~ ' người cùng chấm') }}{% endfor %}
   </div>
   {% else %}
-  <p class="empty">Phim này chưa đủ dữ liệu để gợi ý đáng tin cậy (cần ít nhất 10 lượt đánh giá).</p>
+  <div class="empty"><p><strong>Phim này chưa đủ dữ liệu để gợi ý.</strong></p><p class="muted">Cần ít nhất 10 lượt đánh giá để kết quả đáng tin cậy.</p><p><a class="btn primary" href="/browse">Chọn phim khác</a></p></div>
   {% endif %}
 </div>
 {% endblock %}

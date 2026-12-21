@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -8,8 +9,8 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.database import get_db
-from app import bootstrap, ui, watchlist
+from app.database import SessionLocal, get_db
+from app import bootstrap, posters, ui, watchlist
 from app.queries import GET_MOVIE, GET_SIMILAR_MOVIES, SEARCH_MOVIES
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -18,6 +19,15 @@ BASE_DIR = Path(__file__).resolve().parent
 async def lifespan(_: FastAPI):
     print(f"[bootstrap] {bootstrap.seed_if_empty()}")
     watchlist.ensure_schema()
+    try:  # tai truoc poster trang chu de lan dau mo trang khong bi cho
+        with SessionLocal() as db:
+            sec = ui.home_sections(db)
+        ids = [m["movie_id"] for k in ("hero", "popular", "top", "newest") for m in sec[k]]
+        ids += [m["movie_id"] for r in sec["genre_rows"].values() for m in r]
+        if os.getenv("POSTER_PREWARM", "1") != "0":
+            posters.prewarm(list(dict.fromkeys(ids)))
+    except Exception as exc:  # khong de loi khoi dong vi poster
+        print(f"[prewarm] bo qua: {exc}")
     yield
 
 
@@ -29,6 +39,7 @@ app = FastAPI(
 )
 
 app.include_router(watchlist.router)
+app.include_router(posters.router)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 templates.env.globals["portal_url"] = watchlist.PORTAL_URL
@@ -97,6 +108,26 @@ def search_movies_api(
         {"pattern": f"%{q.strip()}%", "limit": limit},
     ).mappings().all()
     return [dict(row) for row in rows]
+
+
+@app.get("/api/movies/batch", tags=["Movies"])
+def movies_batch_api(ids: str = Query(max_length=1200, description="movie_id cach nhau boi dau phay"),
+                     db: Session = Depends(get_db)):
+    """Thong tin nhieu phim (toi da 100) - dung cho danh sach xem sau o che do khach."""
+    wanted = [int(x) for x in ids.split(",") if x.strip().isdigit()][:100]
+    if not wanted:
+        return []
+    rows = db.execute(text("SELECT movie_id, title, genres, average_rating, rating_count FROM movies "
+                           "WHERE movie_id = ANY(:ids)"), {"ids": wanted}).mappings().all()
+    by_id = {r["movie_id"]: ui.public(ui.decorate(r)) for r in rows}
+    return [by_id[i] for i in wanted if i in by_id]
+
+
+@app.get("/api/suggest", tags=["Movies"])
+def suggest_api(q: str = Query(min_length=1, max_length=100), db: Session = Depends(get_db)):
+    """Goi y khi go tim kiem (phim >= 10 luot danh gia)."""
+    movies, _ = ui.browse(db, q=q.strip(), sort="popular", size=6)
+    return [ui.public(m) for m in movies]
 
 
 @app.get("/api/movies/{movie_id}/similar", tags=["Recommendations"])

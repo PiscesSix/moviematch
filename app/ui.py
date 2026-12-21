@@ -53,14 +53,34 @@ def poster_style(movie_id: int, genres: str) -> str:
     return f"--a:hsl({h1} 70% 38%);--b:hsl({h2} 75% 18%);--ang:{angle}deg"
 
 
+_THUMB_RE = re.compile(r"^(https://upload\.wikimedia\.org/wikipedia/[a-z]+)/([0-9a-f]/[0-9a-f]{2}/[^/]+\.(?:jpe?g|png))$", re.I)
+
+
+def thumb(url: str | None, width: int = 330) -> str | None:
+    """Poster goc tu Wikimedia nang ~100-400 KB; dung ban thu nho 330px (~50 KB) cho luoi/hang phim."""
+    if not url:
+        return None
+    m = _THUMB_RE.match(url)
+    return f"{m[1]}/thumb/{m[2]}/{width}px-{m[2].rsplit('/', 1)[1]}" if m else url
+
+
 def decorate(row) -> dict:
     d = dict(row)
     d["name"], parsed_year = split_title(d["title"])
     d["year"] = d.get("year") or parsed_year
-    d["poster_url"] = POSTERS.get(d["movie_id"])
+    has = d["movie_id"] in POSTERS
+    d["poster_url"] = f"/poster/{d['movie_id']}" if has else None      # server tai + cache, tranh 429 cua Wikimedia
+    d["poster_big"] = f"/poster/{d['movie_id']}?s=big" if has else None
     d["style"] = poster_style(d["movie_id"], d["genres"])
     d["genre_list"] = [g for g in d["genres"].split("|") if g and g != "(no genres listed)"]
     return d
+
+
+def public(d: dict) -> dict:
+    """Truong gon cho JSON (goi y tim kiem, danh sach xem sau cua khach)."""
+    out = {k: d.get(k) for k in ("movie_id", "name", "year", "genre_list", "average_rating", "rating_count", "poster_url", "style")}
+    out["genre_vi"] = vi(d["genre_list"][0]) if d.get("genre_list") else ""
+    return out
 
 
 def browse(db: Session, *, genre: str | None = None, q: str = "", sort: str = "popular",

@@ -35,3 +35,27 @@ def test_pages_render():
         assert c.get("/recommendations/1").status_code == 200
         assert c.get("/recommendations/999999999").status_code == 404
         assert "&amp;middot;" not in c.get("/browse?genre=Comedy").text
+
+
+@needs_db
+def test_guest_apis_and_poster_proxy(monkeypatch, tmp_path):
+    from app import posters
+    monkeypatch.setattr(posters, "CACHE", tmp_path)
+    monkeypatch.setattr(posters, "_download", lambda url: b"\xff\xd8fake-jpeg")
+    with TestClient(app) as c:
+        r = c.get("/api/movies/batch", params={"ids": "1,2,abc,999999999"})
+        assert r.status_code == 200
+        ids = [m["movie_id"] for m in r.json()]
+        assert ids[:1] == [1] and 999999999 not in ids
+        assert c.get("/api/movies/batch", params={"ids": "abc"}).json() == []
+        s = c.get("/api/suggest", params={"q": "matrix"}).json()
+        assert s and "Matrix" in s[0]["name"] and s[0]["poster_url"].startswith("/poster/")
+        p = c.get("/poster/1", follow_redirects=False)      # chua cache: chuyen toi Wikimedia, tai nen
+        assert p.status_code == 302 and "wikimedia.org" in p.headers["location"]
+        posters.fetch_to_cache(1)
+        p = c.get("/poster/1")
+        assert p.status_code == 200 and "max-age" in p.headers["cache-control"]
+        assert c.get("/poster/999999999").status_code == 404
+        # che do khach: trang xem sau va trang chu hien thi khong can dang nhap
+        assert c.get("/watchlist").status_code == 200 and "chế độ khách" in c.get("/watchlist").text
+        assert "Khách" in c.get("/").text

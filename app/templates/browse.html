@@ -2,19 +2,20 @@
 {% from "_macros.html" import poster %}
 {% block title %}{{ (genre | vi) or ('Tìm: ' ~ q if q else 'Tất cả phim') }} - MovieMatch{% endblock %}
 {% block content %}
-<div class="container">
+<div class="container pad">
+  <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a> &rsaquo; <span>{% if q %}Tìm kiếm{% elif genre %}{{ genre | vi }}{% else %}Duyệt phim{% endif %}</span></nav>
   <div class="page-head">
     <h1>{% if q %}Kết quả cho &ldquo;{{ q }}&rdquo;{% elif genre %}{{ genre | vi }}{% else %}Tất cả phim{% endif %}</h1>
     <p class="muted">{{ total }} phim{% if pages > 1 %} &middot; trang {{ page }}/{{ pages }}{% endif %}</p>
   </div>
   <div class="filters">
-    <div class="chips-scroll">
+    <div class="pills scroll">
       <a class="pill {{ '' if genre else 'on' }}" href="/browse?sort={{ sort }}{{ '&q=' ~ q if q }}">Tất cả</a>
       {% for g in genres %}<a class="pill {{ 'on' if g.genre == genre }}" href="/browse?genre={{ g.genre }}&sort={{ sort }}{{ '&q=' ~ q if q }}">{{ g.genre | vi }}</a>{% endfor %}
     </div>
-    <div class="sorts">
+    <div class="seg" role="group" aria-label="Sắp xếp">
       {% for key, label in (('popular','Phổ biến'),('rating','Điểm cao'),('newest','Mới nhất')) %}
-      <a class="pill {{ 'on' if sort == key }}" href="/browse?sort={{ key }}{{ '&genre=' ~ genre if genre }}{{ '&q=' ~ q if q }}">{{ label }}</a>{% endfor %}
+      <a class="{{ 'on' if sort == key }}" href="/browse?sort={{ key }}{{ '&genre=' ~ genre if genre }}{{ '&q=' ~ q if q }}">{{ label }}</a>{% endfor %}
     </div>
   </div>
   {% if movies %}
@@ -22,13 +23,13 @@
   {% if pages > 1 %}
   <nav class="pager" aria-label="Phân trang">
     {% set base = '/browse?sort=' ~ sort ~ ('&genre=' ~ genre if genre else '') ~ ('&q=' ~ q if q else '') %}
-    {% if page > 1 %}<a class="pill" href="{{ base }}&page={{ page - 1 }}">&lsaquo; Trước</a>{% endif %}
+    {% if page > 1 %}<a class="pill" href="{{ base }}&page={{ page - 1 }}">&lsaquo; Trước</a>{% else %}<span class="pill off">&lsaquo; Trước</span>{% endif %}
     <span class="muted">Trang {{ page }} / {{ pages }}</span>
-    {% if page < pages %}<a class="pill" href="{{ base }}&page={{ page + 1 }}">Sau &rsaquo;</a>{% endif %}
+    {% if page < pages %}<a class="pill" href="{{ base }}&page={{ page + 1 }}">Sau &rsaquo;</a>{% else %}<span class="pill off">Sau &rsaquo;</span>{% endif %}
   </nav>
   {% endif %}
   {% else %}
-  <p class="empty">Không tìm thấy phim phù hợp. Hãy thử bớt bộ lọc hoặc đổi từ khóa.</p>
+  <div class="empty"><p><strong>Không tìm thấy phim phù hợp.</strong></p><p class="muted">Hãy kiểm tra chính tả, thử từ khóa ngắn hơn hoặc bỏ bộ lọc thể loại.</p><p><a class="btn primary" href="/browse">Xem tất cả phim</a></p></div>
   {% endif %}
 </div>
 {% endblock %}

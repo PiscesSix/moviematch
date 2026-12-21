@@ -1,22 +1,30 @@
-{% macro poster(m, badge=None, sub=None) %}
-<a class="poster" href="/recommendations/{{ m.movie_id }}" style="{{ m.style }}" title="{{ m.name }}">
-  <div class="art{{ ' has-img' if m.poster_url }}">{% if m.poster_url %}<img src="{{ m.poster_url }}" alt="Poster {{ m.name }}" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('has-img');this.remove()">{% endif %}<i class="play" aria-hidden="true">&#9654;</i>
-    <span class="g">{{ (m.genre_list[0] | vi if m.genre_list else '') }}</span>
-    <strong>{{ m.name }}</strong>
-    {% if m.year %}<em>{{ m.year }}</em>{% endif %}
-  </div>
-  <span class="tag r">&#9733; {{ "%.1f" | format(m.average_rating) }}</span>
-  {% if badge %}<span class="tag s">{{ badge }}</span>{% endif %}
-  <div class="meta">
-    <h3>{{ m.name }}</h3>
-    <p>{{ sub if sub else (m.year or '') ~ ((' · ' ~ (m.genre_list[0] | vi)) if m.genre_list else '') }}</p>
-  </div>
-</a>
+{% macro art(m, big=False, eager=False) %}
+<div class="art{{ ' has-img' if m.poster_url }}" style="{{ m.style }}">{% if m.poster_url %}<img src="{{ m.poster_big if big else m.poster_url }}" alt="Poster {{ m.name }}" {% if not eager %}loading="lazy"{% endif %} decoding="async" onerror="this.parentNode.classList.remove('has-img');this.remove()">{% endif %}
+  <span class="g">{{ (m.genre_list[0] | vi) if m.genre_list else '' }}</span><strong>{{ m.name }}</strong>{% if m.year %}<em>{{ m.year }}</em>{% endif %}</div>
 {% endmacro %}
 
-{% macro row(title, movies, href=None) %}
+{% macro poster(m, badge=None, sub=None) %}
+<div class="card">
+  <a class="poster" href="/recommendations/{{ m.movie_id }}" title="{{ m.name }}">
+    {{ art(m) }}
+    <span class="tag r">&#9733; {{ "%.1f" | format(m.average_rating) }}</span>
+    {% if badge %}<span class="tag s">{{ badge }}</span>{% endif %}
+  </a>
+  <button type="button" class="wl icon" data-movie="{{ m.movie_id }}" aria-pressed="false" aria-label="Lưu {{ m.name }} để xem sau" title="Xem sau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+  <div class="meta">
+    <h3><a href="/recommendations/{{ m.movie_id }}">{{ m.name }}</a></h3>
+    <p>{{ sub if sub else (m.year or '') ~ ((' · ' ~ (m.genre_list[0] | vi)) if m.genre_list else '') }}</p>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro row(title, movies, href=None, icon=None) %}
 <section class="shelf">
   <div class="shelf-head"><h2>{{ title }}</h2>{% if href %}<a href="{{ href }}">Xem tất cả &rsaquo;</a>{% endif %}</div>
-  <div class="strip">{% for m in movies %}{{ poster(m) }}{% endfor %}</div>
+  <div class="strip-wrap">
+    <button type="button" class="nav prev" aria-label="Cuộn trái" hidden>&lsaquo;</button>
+    <div class="strip" tabindex="-1">{% for m in movies %}{{ poster(m) }}{% endfor %}</div>
+    <button type="button" class="nav next" aria-label="Cuộn phải" hidden>&rsaquo;</button>
+  </div>
 </section>
 {% endmacro %}

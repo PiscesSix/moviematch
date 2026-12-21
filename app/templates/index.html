@@ -1,35 +1,44 @@
 {% extends "base.html" %}
-{% from "_macros.html" import poster, row %}
+{% from "_macros.html" import poster, row, art %}
 {% block title %}MovieMatch - Gợi ý phim{% endblock %}
 {% block content %}
-{% set h = s.hero[0] %}
-<section class="hero" style="{{ h.style }}">
-  <div class="hero-in">
-    <p class="eyebrow">NỔI BẬT</p>
-    <h1>{{ h.name }}</h1>
-    <p class="chips">
-      <span class="chip rate">&#9733; {{ "%.1f" | format(h.average_rating) }}</span>
-      {% if h.year %}<span class="chip">{{ h.year }}</span>{% endif %}
-      <span class="chip">{{ h.rating_count }} lượt đánh giá</span>
-      {% for g in h.genre_list[:3] %}<a class="chip" href="/browse?genre={{ g }}">{{ g | vi }}</a>{% endfor %}
-    </p>
-    <p class="lead">Chọn một bộ phim, hệ thống gợi ý ngay những phim được người xem chấm điểm tương tự — tính từ hàng trăm nghìn lượt đánh giá thật của cộng đồng MovieLens.</p>
-    <div class="actions">
-      <a class="btn primary" href="/recommendations/{{ h.movie_id }}">&#9654; Phim tương tự</a>
-      <button class="btn wl wide" data-movie="{{ h.movie_id }}">+ Xem sau</button>
+<section class="hero" aria-roledescription="carousel" aria-label="Phim nổi bật">
+  {% for h in s.hero %}
+  <article class="slide{{ ' on' if loop.first }}" data-i="{{ loop.index0 }}" style="{{ h.style }}" {% if not loop.first %}aria-hidden="true"{% endif %}>
+    {% if h.poster_url %}<img class="bg" src="{{ h.poster_url }}" alt="" {% if not loop.first %}loading="lazy"{% endif %} decoding="async" onerror="this.remove()">
+    <img class="hero-poster" src="{{ h.poster_big }}" alt="Poster {{ h.name }}" {% if not loop.first %}loading="lazy"{% endif %} decoding="async" onerror="this.remove()">{% endif %}
+    <div class="shade"></div>
+    <div class="hero-in">
+      <p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg> PHIM NỔI BẬT</p>
+      <h1>{{ h.name }}</h1>
+      <p class="chips">
+        <span class="chip rate">&#9733; {{ "%.1f" | format(h.average_rating) }}/5</span>
+        {% if h.year %}<span class="chip">{{ h.year }}</span>{% endif %}
+        <span class="chip">{{ h.rating_count }} lượt đánh giá</span>
+        {% for g in h.genre_list[:2] %}<a class="chip" href="/browse?genre={{ g }}">{{ g | vi }}</a>{% endfor %}
+      </p>
+      <p class="lead">Những khán giả chấm cao phim này cũng thường chấm cao các phim được gợi ý — tính từ đánh giá thật của cộng đồng MovieLens.</p>
+      <div class="actions">
+        <a class="btn primary" href="/recommendations/{{ h.movie_id }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>Tìm phim tương tự</a>
+        <button type="button" class="btn ghost wl wide" data-movie="{{ h.movie_id }}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Xem sau</span></button>
+      </div>
     </div>
-  </div>
-  <div class="hero-side">
-    {% for m in s.hero[1:5] %}<a href="/recommendations/{{ m.movie_id }}" class="mini{{ ' has-img' if m.poster_url }}" style="{{ m.style }}{{ ';--img:url(' ~ m.poster_url ~ ')' if m.poster_url }}"><strong>{{ m.name }}</strong><span>&#9733; {{ "%.1f" | format(m.average_rating) }}</span></a>{% endfor %}
+  </article>
+  {% endfor %}
+  <div class="hero-ctl">
+    <button type="button" class="round" id="hPrev" aria-label="Phim trước">&lsaquo;</button>
+    <div class="dots" role="tablist">{% for h in s.hero %}<button type="button" role="tab" class="dot{{ ' on' if loop.first }}" data-go="{{ loop.index0 }}" aria-label="Phim {{ loop.index }}"></button>{% endfor %}</div>
+    <button type="button" class="round" id="hNext" aria-label="Phim sau">&rsaquo;</button>
   </div>
 </section>
 
-<nav class="genre-bar" aria-label="Thể loại">
-  {% for g in genres[:14] %}<a href="/browse?genre={{ g.genre }}">{{ g.genre | vi }}</a>{% endfor %}
-  <a href="/browse" class="all">Tất cả &rsaquo;</a>
-</nav>
-
 <div class="container">
+  <nav class="pills" aria-label="Thể loại">
+    <a class="pill on" href="/">Tất cả</a>
+    {% for g in genres[:7] %}<a class="pill" href="/browse?genre={{ g.genre }}">{{ g.genre | vi }}</a>{% endfor %}
+    <details class="more"><summary class="pill">Thêm <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="menu">{% for g in genres[7:] %}<a href="/browse?genre={{ g.genre }}">{{ g.genre | vi }}</a>{% endfor %}</div></details>
+  </nav>
   {{ row("Phổ biến nhất", s.popular, "/browse?sort=popular") }}
   {{ row("Điểm đánh giá cao", s.top, "/browse?sort=rating") }}
   {{ row("Phim mới", s.newest, "/browse?sort=newest") }}

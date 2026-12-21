@@ -40,3 +40,8 @@ nên không cần dán mật khẩu DB. Tắt bằng `AUTO_SEED=0`.
 ## Nguồn dữ liệu
 MovieLens Latest Small, © GroupLens Research, Đại học Minnesota. F. M. Harper & J. A. Konstan, *The MovieLens Datasets: History and Context*,
 ACM TiiS 5(4), 2015. Các tệp trong `seed/` là dữ liệu đã tổng hợp từ bộ này (tên phim, thể loại, điểm TB, độ tương đồng), dùng cho mục đích học tập.
+
+## Giao diện (v2) và chế độ khách
+- Giao diện tối kiểu web phim: hero carousel, hàng poster cuộn ngang, lọc thể loại, gợi ý khi gõ tìm kiếm (`/api/suggest`), responsive.
+- **Chế độ khách:** không cần đăng nhập; "Xem sau" lưu trong `localStorage` của trình duyệt (`/api/movies/batch` trả thông tin phim). Đăng nhập Hub Auth là tùy chọn; khi đăng nhập, danh sách khách được gộp vào tài khoản.
+- **Poster:** `seed/posters/` chứa poster đóng gói sẵn của các phim phổ biến; phim khác được máy chủ tải ngầm từ Wikimedia vào cache (`/poster/{id}`) và trình duyệt tạm thời được chuyển thẳng tới Wikimedia. Phim không có poster dùng ảnh gradient thay thế. `python scripts/bake_posters.py [N]` đóng gói thêm.
