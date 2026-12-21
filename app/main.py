@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import text
@@ -45,6 +45,12 @@ templates = Jinja2Templates(directory=BASE_DIR / "templates")
 templates.env.globals["portal_url"] = watchlist.PORTAL_URL
 templates.env.globals["auth_url"] = watchlist.AUTH_URL
 templates.env.filters["vi"] = ui.vi
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon_ico():
+    return FileResponse(BASE_DIR / "static" / "favicon-192.png", media_type="image/png",
+                        headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)

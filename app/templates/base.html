@@ -6,15 +6,17 @@
   <title>{% block title %}MovieMatch{% endblock %}</title>
   <meta name="description" content="MovieMatch gợi ý phim tương tự bằng lọc cộng tác item–item trên MovieLens.">
   <meta name="theme-color" content="#0b0b12">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5a6a'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='900' text-anchor='middle' fill='white' font-family='Arial'%3EM%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}?v=11">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/static/favicon-192.png">
+  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}?v=13">
   <script src="{{ url_for('static', path='/hub.js') }}?v=7" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Bỏ qua điều hướng</a>
   <header class="site-header">
     <div class="bar">
-      <a class="brand" href="/" aria-label="MovieMatch - Trang chủ"><span class="logo" aria-hidden="true">M</span><span>MovieMatch</span></a>
+      <a class="brand" href="/" aria-label="MovieMatch - Trang chủ"><img class="logo" src="/static/logo.svg" alt="" width="44" height="33"><span>MovieMatch</span></a>
       <nav class="main-nav" aria-label="Chính">
         <a href="/" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Trang chủ</a>
         <a href="/browse?sort=popular" {% if request.url.path == '/browse' and (sort or '') == 'popular' and not genre and not q %}aria-current="page"{% endif %}>Phổ biến</a>

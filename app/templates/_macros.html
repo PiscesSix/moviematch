@@ -20,7 +20,7 @@
 
 {% macro row(title, movies, href=None, icon=None) %}
 <section class="shelf">
-  <div class="shelf-head"><h2>{{ title }}</h2>{% if href %}<a href="{{ href }}">Xem tất cả &rsaquo;</a>{% endif %}</div>
+  <div class="shelf-head"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>{{ title }}</h2>{% if href %}<a href="{{ href }}">Xem tất cả &rsaquo;</a>{% endif %}</div>
   <div class="strip-wrap">
     <button type="button" class="nav prev" aria-label="Cuộn trái" hidden>&lsaquo;</button>
     <div class="strip" tabindex="-1">{% for m in movies %}{{ poster(m) }}{% endfor %}</div>
