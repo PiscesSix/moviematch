@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import text
@@ -159,6 +159,30 @@ def similar_movies_api(
 @app.get("/watchlist", response_class=HTMLResponse, include_in_schema=False)
 def watchlist_page(request: Request):
     return templates.TemplateResponse(request=request, name="watchlist.html", context={})
+
+
+@app.get("/ready", tags=["He thong"])
+def ready(db: Session = Depends(get_db)):
+    """Readiness chuan (DA1-DA4): 200 khi DB ket noi va da co du lieu goi y, 503 neu chua."""
+    try:
+        n = db.execute(text("SELECT count(*) FROM movie_similarities")).scalar_one()
+    except Exception:
+        n = 0
+    return JSONResponse(status_code=200 if n else 503, content={"ready": bool(n), "similarity_rows": n})
+
+
+@app.get("/model/info", tags=["He thong"])
+def model_info(db: Session = Depends(get_db)):
+    """Model card chuan chung DA1-DA4. DA4 khong co mo hinh chay luc runtime: du lieu goi y tinh ngoai tuyen."""
+    movies, sims, with_recs = db.execute(text(
+        "SELECT (SELECT count(*) FROM movies), (SELECT count(*) FROM movie_similarities), "
+        "(SELECT count(DISTINCT movie_id) FROM movie_similarities)")).one()
+    return {"service": "da4-moviematch", "model_name": "item-item adjusted cosine + significance weighting",
+            "model_version": "offline-v1", "runs_at_runtime": False,
+            "params": {"MIN_RATINGS_PER_MOVIE": 10, "MIN_COMMON_RATERS": 3, "SIGNIFICANCE_THRESHOLD": 10,
+                       "CANDIDATE_K": 60, "FINAL_K": 20},
+            "data": {"source": "MovieLens Latest Small", "movies": movies, "similarity_rows": sims,
+                     "movies_with_recommendations": with_recs}}
 
 
 @app.get("/health", include_in_schema=False)

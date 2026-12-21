@@ -44,3 +44,12 @@ def test_similar_has_at_most_20_and_ordered():
     body = client.get("/api/movies/1/similar").json()
     ranks = [r["rank"] for r in body["recommendations"]]
     assert ranks == sorted(ranks) and len(ranks) <= 20
+
+
+@needs_db
+def test_ready_and_model_info():
+    r = client.get("/ready")
+    assert r.status_code == 200 and r.json()["ready"] is True
+    info = client.get("/model/info").json()
+    assert info["service"] == "da4-moviematch" and info["runs_at_runtime"] is False
+    assert info["data"]["movies_with_recommendations"] > 0
