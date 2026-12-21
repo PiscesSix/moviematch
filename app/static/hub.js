@@ -88,6 +88,14 @@
   }
   load().then(renderWatchlist);
 
+  // ---- sắp xếp danh sách gợi ý ----
+  const ss = $("#simSort"), sg = $("#simGrid");
+  if (ss && sg) ss.addEventListener("change", () => {
+    const k = ss.value, cards = [...sg.children];
+    cards.sort((a, b) => k === "sim" ? b.dataset.sim - a.dataset.sim : +b.dataset[k] - +a.dataset[k] || b.dataset.sim - a.dataset.sim);
+    cards.forEach(c => sg.append(c));
+  });
+
   // ---- gợi ý tìm kiếm ----
   const q = $("#q"), sug = $("#sug"); let timer, ctl, idx = -1;
   const close = () => { sug.hidden = true; q.setAttribute("aria-expanded", "false"); idx = -1; };

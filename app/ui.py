@@ -28,6 +28,7 @@ def _load_posters() -> dict[int, str]:
         return {}
 
 
+BACKDROPS = {int(p.stem) for p in (Path(__file__).resolve().parent / "static" / "backdrops").glob("*.jpg") if p.stem.isdigit()}
 POSTERS = _load_posters()  # movie_id -> URL poster (scripts/fetch_posters.py); thieu thi dung poster CSS
 
 
@@ -71,6 +72,7 @@ def decorate(row) -> dict:
     has = d["movie_id"] in POSTERS
     d["poster_url"] = f"/poster/{d['movie_id']}" if has else None      # server tai + cache, tranh 429 cua Wikimedia
     d["poster_big"] = f"/poster/{d['movie_id']}?s=big" if has else None
+    d["backdrop"] = f"/static/backdrops/{d['movie_id']}.jpg" if d["movie_id"] in BACKDROPS else None
     d["style"] = poster_style(d["movie_id"], d["genres"])
     d["genre_list"] = [g for g in d["genres"].split("|") if g and g != "(no genres listed)"]
     return d

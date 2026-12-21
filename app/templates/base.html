@@ -9,8 +9,8 @@
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/static/favicon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="/static/favicon-192.png">
-  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}?v=13">
-  <script src="{{ url_for('static', path='/hub.js') }}?v=7" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}?v=15">
+  <script src="{{ url_for('static', path='/hub.js') }}?v=8" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Bỏ qua điều hướng</a>
@@ -22,7 +22,7 @@
         <a href="/browse?sort=popular" {% if request.url.path == '/browse' and (sort or '') == 'popular' and not genre and not q %}aria-current="page"{% endif %}>Phổ biến</a>
         <a href="/browse?sort=rating" {% if request.url.path == '/browse' and sort == 'rating' %}aria-current="page"{% endif %}>Điểm cao</a>
         <a href="/browse?sort=newest" {% if request.url.path == '/browse' and sort == 'newest' %}aria-current="page"{% endif %}>Mới nhất</a>
-        <a href="/watchlist" {% if request.url.path == '/watchlist' %}aria-current="page"{% endif %}>Xem sau <span class="count" id="wlCount" hidden>0</span></a>
+        <a href="/watchlist" {% if request.url.path == '/watchlist' %}aria-current="page"{% endif %}><svg class="bm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Xem sau <span class="count" id="wlCount" hidden>0</span></a>
       </nav>
       <form class="top-search" action="/browse" method="get" role="search" autocomplete="off">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -30,7 +30,7 @@
         <ul id="sug" class="suggest" role="listbox" hidden></ul>
       </form>
       <div id="who" class="who" data-auth="{{ auth_url }}" data-portal="{{ portal_url }}">
-        <span class="guest-chip" title="Bạn đang dùng chế độ khách: danh sách xem sau lưu trên trình duyệt này">Khách</span>
+        <span class="guest-chip" hidden title="Bạn đang dùng chế độ khách: danh sách xem sau lưu trên trình duyệt này">Khách</span>
         <a class="btn-login" href="{{ auth_url }}/dang-nhap">Đăng nhập</a>
       </div>
     </div>
