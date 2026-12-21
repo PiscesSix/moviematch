@@ -8,14 +8,25 @@
     <h1>{% if q %}Kết quả cho &ldquo;{{ q }}&rdquo;{% elif genre %}{{ genre | vi }}{% else %}Tất cả phim{% endif %}</h1>
     <p class="muted">{{ total }} phim{% if pages > 1 %} &middot; trang {{ page }}/{{ pages }}{% endif %}</p>
   </div>
-  <div class="filters">
-    <div class="pills scroll">
-      <a class="pill {{ '' if genre else 'on' }}" href="/browse?sort={{ sort }}{{ '&q=' ~ q if q }}">Tất cả</a>
-      {% for g in genres %}<a class="pill {{ 'on' if g.genre == genre }}" href="/browse?genre={{ g.genre }}&sort={{ sort }}{{ '&q=' ~ q if q }}">{{ g.genre | vi }}</a>{% endfor %}
+  <div class="filterbar">
+    <div class="fb-row">
+      <span class="fb-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Thể loại</span>
+      <div class="chipscroll">
+        <button type="button" class="cs-btn prev" aria-label="Cuộn trái" hidden>&lsaquo;</button>
+        <div class="chiprow" role="list">
+          <a role="listitem" class="gchip {{ '' if genre else 'on' }}" {% if not genre %}aria-current="true"{% endif %} href="/browse?sort={{ sort }}{{ '&q=' ~ q if q }}">Tất cả</a>
+          {% for g in genres %}<a role="listitem" class="gchip {{ 'on' if g.genre == genre }}" {% if g.genre == genre %}aria-current="true"{% endif %} href="/browse?genre={{ g.genre }}&sort={{ sort }}{{ '&q=' ~ q if q }}">{{ g.genre | vi }}<em>{{ g.n }}</em></a>{% endfor %}
+        </div>
+        <button type="button" class="cs-btn next" aria-label="Cuộn phải" hidden>&rsaquo;</button>
+      </div>
     </div>
-    <div class="seg" role="group" aria-label="Sắp xếp">
-      {% for key, label in (('popular','Phổ biến'),('rating','Điểm cao'),('newest','Mới nhất')) %}
-      <a class="{{ 'on' if sort == key }}" href="/browse?sort={{ key }}{{ '&genre=' ~ genre if genre }}{{ '&q=' ~ q if q }}">{{ label }}</a>{% endfor %}
+    <div class="fb-row fb-sort">
+      <span class="fb-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>Sắp xếp</span>
+      <div class="seg" role="group" aria-label="Sắp xếp">
+        {% for key, label in (('popular','Phổ biến'),('rating','Điểm cao'),('newest','Mới nhất')) %}
+        <a class="{{ 'on' if sort == key }}" {% if sort == key %}aria-current="true"{% endif %} href="/browse?sort={{ key }}{{ '&genre=' ~ genre if genre }}{{ '&q=' ~ q if q }}">{{ label }}</a>{% endfor %}
+      </div>
+      {% if genre or q %}<a class="clear" href="/browse?sort={{ sort }}">&times; Xóa bộ lọc</a>{% endif %}
     </div>
   </div>
   {% if movies %}

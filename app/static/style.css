@@ -104,3 +104,21 @@ a{color:inherit;text-decoration:none}img{display:block;max-width:100%}svg{width:
 .grid.sim{grid-template-columns:repeat(auto-fill,minmax(182px,1fr))}.grid.sim .meta p{display:none}
 .tag.s{left:10px;bottom:10px;padding:6px 14px;border-radius:12px;font-size:.95rem;background:var(--accent)}
 @media(max-width:640px){.detail .bd{width:100%;opacity:.5}.stats{flex-wrap:wrap;gap:10px}.sortsel{margin-left:0}}
+
+/* thanh loc the loai (trang /browse) */
+.filterbar{margin:6px 0 8px;padding:16px 18px;border-radius:20px;background:linear-gradient(180deg,#171724,#12121c);border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,.35);display:grid;gap:14px}
+.fb-row{display:flex;align-items:center;gap:16px;min-width:0}
+.fb-label{display:inline-flex;align-items:center;gap:8px;flex:none;width:104px;color:var(--muted);font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.fb-label svg{color:var(--accent);font-size:1.25em}
+.chipscroll{position:relative;flex:1;min-width:0}
+.chiprow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;padding:2px 0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%)}
+.chiprow::-webkit-scrollbar{display:none}
+.chipscroll.at-start .chiprow{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.chipscroll.at-end .chiprow{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
+.chipscroll.at-start.at-end .chiprow{-webkit-mask-image:none;mask-image:none}
+.gchip{flex:none;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#1d1d2c;border:1px solid #2f2f45;color:#dcdce9;font-weight:600;font-size:.93rem;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s}
+.gchip em{font-style:normal;font-size:.74rem;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--muted)}
+.gchip:hover{background:#262638;border-color:#4b4b68;transform:translateY(-1px)}
+.gchip.on{background:linear-gradient(135deg,#ff6a78,#ff3d71);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(255,90,106,.35)}.gchip.on em{background:rgba(255,255,255,.25);color:#fff}
+.cs-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:rgba(28,28,42,.95);color:#fff;font-size:1.3rem;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}.cs-btn:hover{background:var(--accent);border-color:var(--accent)}.cs-btn.prev{left:-6px}.cs-btn.next{right:-6px}
+.fb-sort .seg{background:#1d1d2c}.fb-sort .clear{margin-left:auto;color:var(--muted);font-weight:600;font-size:.9rem;padding:7px 14px;border-radius:999px;border:1px dashed #4b4b68}.fb-sort .clear:hover{color:#fff;border-color:var(--accent)}
+@media(max-width:760px){.fb-row{flex-direction:column;align-items:stretch;gap:8px}.fb-label{width:auto}.filterbar{padding:14px;border-radius:16px}.fb-sort .clear{margin-left:0;align-self:flex-start}.cs-btn{display:none}}

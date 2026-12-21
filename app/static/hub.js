@@ -138,6 +138,16 @@
     play();
   }
 
+  // ---- thanh thể loại: mũi tên, mờ hai đầu, tự cuộn tới mục đang chọn ----
+  $$(".chipscroll").forEach(w => {
+    const r = $(".chiprow", w), p = $(".prev", w), n = $(".next", w);
+    const upd = () => { const s = r.scrollLeft < 6, e = r.scrollLeft + r.clientWidth > r.scrollWidth - 6; w.classList.toggle("at-start", s); w.classList.toggle("at-end", e); p.hidden = s; n.hidden = e; };
+    p.onclick = () => r.scrollBy({ left: -r.clientWidth * .7 }); n.onclick = () => r.scrollBy({ left: r.clientWidth * .7 });
+    r.addEventListener("scroll", upd, { passive: true }); addEventListener("resize", upd);
+    const on = $(".gchip.on", r); if (on) r.scrollLeft = on.offsetLeft - r.clientWidth / 2 + on.offsetWidth / 2;
+    upd();
+  });
+
   // ---- mũi tên cuộn hàng phim ----
   $$(".strip-wrap").forEach(w => {
     const s = $(".strip", w), p = $(".prev", w), n = $(".next", w);
